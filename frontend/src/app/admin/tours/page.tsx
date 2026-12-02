@@ -1,11 +1,20 @@
 import Link from 'next/link';
-import { getAllToursAdmin } from '@/lib/tours-repository';
+import { getAdminUpcomingTours, getAllToursAdmin } from '@/lib/tours-repository';
 import TourStatusButton from '@/components/admin/TourStatusButton';
 import AddTourButton from '@/components/admin/HandleUploads';
 
 export default async function AdminToursPage() {
-  const toursResponse = await getAllToursAdmin();
+  const [toursResponse, upcomingSchedules] = await Promise.all([
+    getAllToursAdmin(),
+    getAdminUpcomingTours(),
+  ]);
   const { items: tours, pagination } = toursResponse;
+
+  const upcomingBySlug = new Map(
+    upcomingSchedules
+      .filter((item) => item.active && item.status !== 'completed')
+      .map((item) => [item.slug, item])
+  );
 
   return (
     <div>
@@ -51,6 +60,7 @@ export default async function AdminToursPage() {
               <th className="px-4 py-3">Price</th>
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Hero Schedule</th>
               <th className="px-4 py-3 text-right">
                 Actions
               </th>
@@ -61,14 +71,16 @@ export default async function AdminToursPage() {
             {tours.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="px-4 py-8 text-center text-gray-500"
                 >
                   No tours found
                 </td>
               </tr>
             ) : (
-              tours.map((tour) => (
+              tours.map((tour) => {
+                const upcoming = upcomingBySlug.get(tour.slug);
+                return (
                 <tr key={tour.id}>
                   <td className="px-4 py-3">
                     <div>
@@ -129,6 +141,29 @@ export default async function AdminToursPage() {
                     </span>
                   </td>
 
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {upcoming ? (
+                      <Link
+                        href={`/admin/upcoming-tours?tour=${encodeURIComponent(tour.slug)}`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium hover:underline ${
+                          upcoming.is_ongoing
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {upcoming.is_ongoing ? 'Ongoing: ' : ''}
+                        {upcoming.start_date}
+                      </Link>
+                    ) : (
+                      <Link
+                        href={`/admin/upcoming-tours?tour=${encodeURIComponent(tour.slug)}`}
+                        className="text-xs font-medium text-saffron-700 hover:underline"
+                      >
+                        + Set date
+                      </Link>
+                    )}
+                  </td>
+
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-4">
                       <TourStatusButton
@@ -146,7 +181,8 @@ export default async function AdminToursPage() {
                     </div>
                   </td>
                 </tr>
-              ))
+              );
+              })
             )}
           </tbody>
         </table>

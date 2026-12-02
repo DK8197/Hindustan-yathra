@@ -36,7 +36,19 @@
     "since_2018": "Since 2018",
     "search_label": "Search tours and destinations",
     "search_placeholder": "Where would you like to travel?",
-    "search_cta": "Find a journey"
+    "search_cta": "Find a journey",
+    "upcoming_tab": "Upcoming Tours ({count})",
+    "live_upcoming_tab": "Live & Upcoming ({count})",
+    "moments_tab": "Awards & Moments",
+    "ongoing_flash_message": "LIVE NOW • This tour is ongoing!",
+    "upcoming_badge": "Upcoming Tour",
+    "starts_today": "Starts Today!",
+    "starts_tomorrow": "Starts Tomorrow",
+    "starts_in_days": "In {days} days",
+    "view_tour_cta": "Explore & Book",
+    "contact_for_price": "Contact for price",
+    "prev_slide": "Previous slide",
+    "next_slide": "Next slide"
   },
     "about": {
     "hero-title": "A travel partner rooted in Hubballi",

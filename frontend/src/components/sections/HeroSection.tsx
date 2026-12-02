@@ -4,19 +4,35 @@ import Image from 'next/image';
 import React, { memo } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useQuery } from '@tanstack/react-query';
 
 import { getPathname, Link } from '@/i18n/routing';
 import { getCdnImageUrl } from '@/lib/image-cdn';
 import { DESKTOP_SLIDES, HeroAlbum, MOBILE_SLIDES } from '@/components/sections/HeroAlbum';
 import { useHeroScrollProgress } from '@/lib/hooks/useHeroScrollProgress';
+import type { UpcomingTour } from '@/types/tour';
 
 const HERO_DESKTOP_IMAGE = getCdnImageUrl('images-confidential/hero-desktop.webp');
+
+async function fetchUpcomingTours(): Promise<UpcomingTour[]> {
+  const response = await fetch('/api/upcoming-tours', { cache: 'no-store' });
+  if (!response.ok) return [];
+  const data: unknown = await response.json();
+  return Array.isArray(data) ? (data as UpcomingTour[]) : [];
+}
 
 
 function HeroSectionComponent() {
   const t = useTranslations('hero');
   const locale = useLocale() as 'en' | 'kn';
   const isKannada = locale === 'kn';
+
+  const { data: upcomingTours = [] } = useQuery({
+    queryKey: ['upcoming-tours'],
+    queryFn: fetchUpcomingTours,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
 
   const destinationsPath = getPathname({
     locale,
@@ -277,10 +293,10 @@ function HeroSectionComponent() {
           </div>
           </div>
 
-          <HeroAlbum slides={DESKTOP_SLIDES} />
+          <HeroAlbum slides={DESKTOP_SLIDES} upcomingTours={upcomingTours} />
 
           <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1 sm:px-7 md:px-10 md:pb-6 lg:hidden">
-            <HeroAlbum slides={MOBILE_SLIDES} display="mobile" />
+            <HeroAlbum slides={MOBILE_SLIDES} upcomingTours={upcomingTours} display="mobile" />
           </div>
 
           {/* The globe sits beside the copy from md upward. */}

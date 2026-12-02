@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  LayoutDashboard, Map, Compass, Users, MessageSquare, Star, HelpCircle, Search, Image as ImageIcon, Languages,
+  LayoutDashboard, Map, Compass, Users, MessageSquare, Star, HelpCircle, Search, Image as ImageIcon, Languages, CalendarClock,
 } from 'lucide-react';
 import './admin.css';
 
@@ -9,6 +9,7 @@ const navGroups = [
     title: 'Content',
     links: [
       { href: '/admin/tours', label: 'Tours', icon: Map },
+      { href: '/admin/upcoming-tours', label: 'Upcoming Tours', icon: CalendarClock },
       { href: '/admin/destinations', label: 'Destinations', icon: Compass },
       { href: '/admin/banners', label: 'Banners', icon: ImageIcon },
     ],

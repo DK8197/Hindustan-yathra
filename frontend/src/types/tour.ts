@@ -67,6 +67,31 @@ export interface Tour {
   active: boolean; // toggled from admin without deleting the record
 }
 
+export type UpcomingTourStatus = 'ongoing' | 'upcoming' | 'completed';
+
+export interface UpcomingTour {
+  id: number;
+  tour_id: number;
+  slug: string;
+  title: { en?: string; kn?: string };
+  summary?: { en?: string; kn?: string };
+  heroImage?: string | null;
+  category?: string;
+  durationDays?: number | null;
+  durationNights?: number | null;
+  priceFrom?: number | null;
+  currency?: string;
+  isDomestic?: boolean;
+  tourActive?: boolean;
+  start_date: string; // YYYY-MM-DD
+  end_date: string; // YYYY-MM-DD
+  badge_note?: string;
+  active: boolean;
+  display_order: number;
+  status: UpcomingTourStatus;
+  is_ongoing: boolean;
+}
+
 export interface Destination {
   id: string;
   slug: string;

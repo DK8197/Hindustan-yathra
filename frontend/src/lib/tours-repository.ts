@@ -1,4 +1,4 @@
-import type { Tour, TourCategory } from '@/types/tour';
+import type { Tour, TourCategory, UpcomingTour } from '@/types/tour';
 
 // Tour repository: connects directly to the backend API for all tour data.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -311,4 +311,21 @@ export async function getAllTourSlugs(): Promise<string[]> {
   return tours.map(
     (tour) => tour.slug
   );
+}
+
+export async function getAdminUpcomingTours(): Promise<UpcomingTour[]> {
+  try {
+    const response = await fetch(`${API_URL}/api/v1/upcoming-tours/admin`, {
+      headers: {
+        'X-App-Key': process.env.API_SECRET!,
+      },
+      cache: 'no-store',
+    });
+
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    return Array.isArray(data) ? (data as UpcomingTour[]) : [];
+  } catch {
+    return [];
+  }
 }
