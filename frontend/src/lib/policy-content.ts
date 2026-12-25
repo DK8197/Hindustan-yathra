@@ -9,6 +9,8 @@ export type PolicySection = {
 export type PolicyDocument = {
   title: string;
   description: string;
+  seoTitle: { en: string; kn: string };
+  seoDescription: { en: string; kn: string };
   intro: string;
   sections: PolicySection[];
 };
@@ -25,6 +27,14 @@ export const cancellationPolicy: PolicyDocument = {
   title: 'Cancellation Policy',
   description:
     'Cancellation, refund and group tour terms for Hindustan Yatra tour packages.',
+  seoTitle: {
+    en: 'Tour Cancellation & Refund Policy',
+    kn: 'ಪ್ರವಾಸ ರದ್ದತಿ ಮತ್ತು ಮರುಪಾವತಿ ನೀತಿ',
+  },
+  seoDescription: {
+    en: 'Read Hindustan Yatra cancellation, refund eligibility, flight and helicopter disruption, hotel check-in, and Hubballi dispute policies for group tour packages.',
+    kn: 'ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ ಗುಂಪು ಪ್ರವಾಸ ಪ್ಯಾಕೇಜ್‌ಗಳ ರದ್ದತಿ, ಮರುಪಾವತಿ ನಿಯಮಗಳು, ಹೋಟೆಲ್ ಸಮಯ ಮತ್ತು ವಿಮಾನ/ಹೆಲಿಕಾಪ್ಟರ್ ಬದಲಾವಣೆ ನೀತಿಗಳನ್ನು ಓದಿ.',
+  },
   intro:
     'These terms apply to group tour packages described in the Hindustan Yatra brochure. Private cab and customised tours may carry separately agreed terms, which will be shared with you in writing.',
   sections: [
@@ -101,6 +111,14 @@ export const groupTourTerms: PolicyDocument = {
   title: 'Group Tour Terms and Conditions',
   description:
     'Transportation, accommodation, sightseeing, seating and child charges for Hindustan Yatra group tours.',
+  seoTitle: {
+    en: 'Group Tour Terms & Conditions',
+    kn: 'ಗುಂಪು ಪ್ರವಾಸ ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು',
+  },
+  seoDescription: {
+    en: 'Review Hindustan Yatra group tour terms covering train and coach transport, twin-sharing accommodation, sightseeing, bus seating, and child fare rules.',
+    kn: 'ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ ಗುಂಪು ಪ್ರವಾಸಗಳ ಸಾರಿಗೆ, ವಸತಿ, ದರ್ಶನ ವ್ಯವಸ್ಥೆ, ಸೀಟು ಹಂಚಿಕೆ ಮತ್ತು ಮಕ್ಕಳ ಶುಲ್ಕದ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  },
   intro:
     'These terms apply to Hindustan Yatra group tour packages. Private cab and customised tours may carry separately agreed terms, which will be shared with you in writing. Cancellation and refund terms are on our Cancellation Policy page.',
   sections: [
@@ -160,6 +178,14 @@ export const privacyPolicy: PolicyDocument = {
   title: 'Privacy Policy',
   description:
     'How Hindustan Yatra collects, uses and protects the personal information you share with us.',
+  seoTitle: {
+    en: 'Privacy Policy & Data Protection',
+    kn: 'ಗೌಪ್ಯತಾ ನೀತಿ ಮತ್ತು ಮಾಹಿತಿ ಸುರಕ್ಷತೆ',
+  },
+  seoDescription: {
+    en: 'Learn how Hindustan Yatra collects, stores, uses, and protects your contact details from tour enquiry, brochure, and booking forms in Hubballi.',
+    kn: 'ಪ್ರವಾಸ ವಿಚಾರಣೆ, ಬ್ರೋಷರ್ ಮತ್ತು ಬುಕಿಂಗ್ ಫಾರ್ಮ್‌ಗಳ ಮೂಲಕ ಹಂಚಿಕೊಂಡ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ ಹೇಗೆ ಸಂಗ್ರಹಿಸುತ್ತದೆ ಮತ್ತು ರಕ್ಷಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ತಿಳಿಯಿರಿ.',
+  },
   intro:
     'This policy explains what personal information we collect through our website enquiry, contact and brochure forms, why we collect it and the choices you have.',
   sections: [

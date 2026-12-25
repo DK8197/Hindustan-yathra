@@ -188,14 +188,84 @@ function parseTourPayload(input: unknown): Record<string, unknown> | null {
   return null;
 }
 
+export async function getAllToursPaginated(): Promise<{
+  tours: Tour[];
+  loadFailed: boolean;
+}> {
+  const limit = 100;
+  let page = 1;
+  const allTours: Tour[] = [];
+
+  try {
+    while (true) {
+      const response = await fetch(
+        `${API_URL}/api/v1/tours?page=${page}&limit=${limit}`,
+        {
+          next: {
+            revalidate: 3600,
+            tags: ['tours', 'featured-tours'],
+          },
+          headers: {
+            'X-App-Key': process.env.API_SECRET ?? '',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        return allTours.length > 0
+          ? { tours: allTours, loadFailed: false }
+          : { tours: [], loadFailed: true };
+      }
+
+      const data = (await response.json()) as {
+        items?: Tour[];
+        pagination?: { has_next?: boolean; pages?: number };
+      };
+      const items = Array.isArray(data.items) ? data.items : [];
+      allTours.push(...items);
+
+      if (!data.pagination?.has_next || items.length === 0 || page >= 50) {
+        break;
+      }
+
+      page += 1;
+    }
+
+    return { tours: allTours, loadFailed: false };
+  } catch {
+    return allTours.length > 0
+      ? { tours: allTours, loadFailed: false }
+      : { tours: [], loadFailed: true };
+  }
+}
+
+export async function getPublicUpcomingTours(): Promise<UpcomingTour[]> {
+  try {
+    const response = await fetch(`${API_URL}/api/v1/upcoming-tours`, {
+      headers: {
+        'X-App-Key': process.env.API_SECRET ?? '',
+      },
+      next: { revalidate: 300 },
+    });
+
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    return Array.isArray(data) ? (data as UpcomingTour[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function lookupTourBySlug(
   slug: string
 ): Promise<TourLookupResult> {
   const headers = {
-    'X-App-Key': process.env.API_SECRET!,
+    'X-App-Key': process.env.API_SECRET ?? '',
   };
 
   let primaryTour: Record<string, unknown> | null = null;
+  let sawNotFound = false;
+  let sawServerError = false;
 
   // 1. Fetch tour by slug from /api/v1/tours/slug/<slug>
   try {
@@ -209,9 +279,13 @@ export async function lookupTourBySlug(
 
     if (response.ok) {
       primaryTour = parseTourPayload(await response.json());
+    } else if (response.status === 404) {
+      sawNotFound = true;
+    } else {
+      sawServerError = true;
     }
   } catch {
-    // continue to fallback
+    sawServerError = true;
   }
 
   // 2. Fallback to /api/v1/details/<slug> if itinerary is missing or tour was not found
@@ -233,9 +307,13 @@ export async function lookupTourBySlug(
         if (detailsData) {
           primaryTour = { ...(primaryTour || {}), ...detailsData };
         }
+      } else if (response.status === 404) {
+        sawNotFound = true;
+      } else {
+        sawServerError = true;
       }
     } catch {
-      // continue to fallback
+      sawServerError = true;
     }
   }
 
@@ -269,16 +347,24 @@ export async function lookupTourBySlug(
 
           if (matched) {
             primaryTour = { ...(primaryTour || {}), ...matched };
+          } else if (!primaryTour) {
+            sawNotFound = true;
           }
         }
+      } else {
+        sawServerError = true;
       }
     } catch {
-      // continue
+      sawServerError = true;
     }
   }
 
   if (primaryTour && primaryTour.slug) {
     return { status: 'found', tour: primaryTour as unknown as Tour };
+  }
+
+  if (!sawServerError && sawNotFound) {
+    return { status: 'not-found' };
   }
 
   return { status: 'unavailable' };
@@ -305,11 +391,14 @@ export async function getAllTours_details(): Promise<Tour[]> {
 }
 
 export async function getAllTourSlugs(): Promise<string[]> {
-
   const tours = await getAllTours_details();
 
-  return tours.map(
-    (tour) => tour.slug
+  return Array.from(
+    new Set(
+      tours
+        .map((tour) => tour.slug)
+        .filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0)
+    )
   );
 }
 

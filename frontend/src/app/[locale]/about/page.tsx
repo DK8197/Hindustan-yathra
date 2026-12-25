@@ -7,7 +7,13 @@ import { WhyUs } from '@/components/sections/WhyUs';
 import GoogleReviewSummary from '@/components/about/GoogleReviewSummary';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { getPathname } from '@/i18n/routing';
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getCanonicalUrl,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -16,19 +22,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'about' });
-  const href = '/about';
 
-  return {
-    title: t('about-title'),
-    description: t('hero-subheadline'),
-    alternates: {
-      canonical: getPathname({ locale, href }),
-      languages: {
-        en: getPathname({ locale: 'en', href }),
-        kn: getPathname({ locale: 'kn', href }),
-      },
-    },
-  };
+  return buildPageMetadata({
+    locale,
+    href: '/about',
+    title: t('meta_title'),
+    description: t('meta_description'),
+    absoluteTitle: true,
+  });
 }
 
 export default async function AboutPage({
@@ -37,9 +38,41 @@ export default async function AboutPage({
   params: Promise<{ locale: 'en' | 'kn' }>;
 }) {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'about' });
+  const tSections = await getTranslations({ locale, namespace: 'sections' });
+  const pageUrl = getCanonicalUrl(locale, '/about');
+  const homeUrl = getCanonicalUrl(locale, '/');
+
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: t('meta_title'),
+    description: t('meta_description'),
+    inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORGANIZATION_ID },
+    mainEntity: {
+      '@id': ORGANIZATION_ID,
+    },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: tSections('home_breadcrumb'), url: homeUrl },
+    { name: t('about-title'), url: pageUrl },
+  ]);
 
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Hero />
       <Story />
       <WhyUs locale={locale} />

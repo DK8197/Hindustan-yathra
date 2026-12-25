@@ -167,6 +167,7 @@ export function InfiniteGallery({ images }: Props) {
               height={800}
               sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
               loading={i < 8 ? 'eager' : 'lazy'}
+              decoding="async"
               className="h-auto w-full transition-transform duration-200 ease-[ease] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
             />
 

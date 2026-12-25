@@ -22,7 +22,11 @@ async function fetchUpcomingTours(): Promise<UpcomingTour[]> {
 }
 
 
-function HeroSectionComponent() {
+function HeroSectionComponent({
+  initialUpcomingTours = [],
+}: {
+  initialUpcomingTours?: UpcomingTour[];
+}) {
   const t = useTranslations('hero');
   const locale = useLocale() as 'en' | 'kn';
   const isKannada = locale === 'kn';
@@ -30,6 +34,7 @@ function HeroSectionComponent() {
   const { data: upcomingTours = [] } = useQuery({
     queryKey: ['upcoming-tours'],
     queryFn: fetchUpcomingTours,
+    initialData: initialUpcomingTours,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
@@ -69,12 +74,11 @@ function HeroSectionComponent() {
         <div className="relative h-[clamp(6.5rem,16svh,8.5rem)] shrink-0 overflow-hidden max-lg:rounded-b-[1.75rem] md:h-[clamp(8rem,18svh,11rem)] lg:h-auto">
           <Image
             src={HERO_DESKTOP_IMAGE}
-            alt="Hindustan Yathra founders and Karnataka heritage landmarks"
+            alt="Hindustan Yatra founders and Karnataka heritage landmarks"
             width={2172}
             height={429}
             sizes="100vw"
             priority
-            unoptimized
             className="block h-full w-full object-cover object-[50%_45%] lg:h-auto"
           />
         </div>

@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   LayoutDashboard, Map, Compass, Users, MessageSquare, Star, HelpCircle, Search, Image as ImageIcon, Languages, CalendarClock,
 } from 'lucide-react';
 import './admin.css';
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const navGroups = [
   {

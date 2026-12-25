@@ -617,7 +617,7 @@ function HeroAlbumComponent({
                             fill
                             sizes="(min-width: 1024px) 460px, 100vw"
                             unoptimized
-                            priority={index === 0}
+                            priority={!isMobile && index === 0}
                             className="object-cover"
                           />
                         ) : (
@@ -731,8 +731,7 @@ function HeroAlbumComponent({
                       fill
                       sizes="(min-width: 1024px) 450px, 100vw"
                       onLoad={(event) => handleImageLoad(slide.src, event.currentTarget)}
-                      unoptimized
-                      priority={index === 0}
+                      priority={!isMobile && index === 0}
                       className="object-cover"
                     />
                   </div>

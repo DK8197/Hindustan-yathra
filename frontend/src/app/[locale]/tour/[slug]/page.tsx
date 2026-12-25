@@ -5,7 +5,14 @@ import { lookupTourBySlug, getAllTourSlugs } from '@/lib/tours-repository';
 import type { Tour } from '@/types/tour';
 import { normalizeImageUrl } from '@/lib/image-cdn';
 import { getTranslations } from 'next-intl/server';
-import { getPathname, Link } from '@/i18n/routing';
+import { Link } from '@/i18n/routing';
+import {
+  buildAlternates,
+  buildBreadcrumbJsonLd,
+  DEFAULT_OG_IMAGE_URL,
+  getCanonicalUrl,
+  ORGANIZATION_ID,
+} from '@/lib/seo';
 import { TourItineraryTimeline } from '@/components/sections/TourItineraryTimeline';
 import { TourFAQ } from '@/components/sections/TourFAQ';
 import { TourReviews } from '@/components/sections/TourReviews';
@@ -77,26 +84,54 @@ function resolveHeroImageUrl(tour: Tour | Record<string, unknown>): string {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const result = await lookupTourBySlug(slug);
-  if (result.status !== 'found') return {};
-  const { tour } = result;
+  if (result.status !== 'found') {
+    if (result.status === 'unavailable') {
+      const tTour = await getTranslations({ locale, namespace: 'tour' });
+      return {
+        title: tTour('tour_load_error_title'),
+        robots: { index: false, follow: false },
+      };
+    }
+    return {
+      robots: { index: false, follow: false },
+    };
+  }
 
+  const { tour } = result;
   const href = { pathname: '/tour/[slug]', params: { slug } } as const;
-  const ogImageUrl = resolveHeroImageUrl(tour) || normalizeImageUrl(tour.seo?.ogImage || '');
+  const canonicalUrl = getCanonicalUrl(locale, href);
+  const ogImageUrl = resolveHeroImageUrl(tour) || normalizeImageUrl(tour.seo?.ogImage || '') || DEFAULT_OG_IMAGE_URL;
+
+  const rawTitle = tour.seo?.title?.[locale] || tour.title?.[locale] || '';
+  const rawDescription = tour.seo?.description?.[locale] || tour.summary?.[locale] || '';
+  const hasBrandSuffix = /hindustan\s*yath?ra|ಹಿಂದೂಸ್ತಾನ್\s*ಯಾತ್ರಾ/i.test(rawTitle);
+  const ogTitle = hasBrandSuffix ? rawTitle : `${rawTitle} | Hindustan Yatra`;
 
   return {
-    title: tour.seo?.title?.[locale] || tour.title?.[locale] || '',
-    description: tour.seo?.description?.[locale] || tour.summary?.[locale] || '',
-    alternates: {
-      canonical: `https://hindustanyatra.com${getPathname({ locale, href })}`,
-      languages: {
-        en: `https://hindustanyatra.com${getPathname({ locale: 'en', href })}`,
-        kn: `https://hindustanyatra.com${getPathname({ locale: 'kn', href })}`,
-      },
-    },
+    title: hasBrandSuffix ? { absolute: rawTitle } : rawTitle,
+    description: rawDescription,
+    alternates: buildAlternates(locale, href),
     openGraph: {
-      title: tour.seo?.title?.[locale] || tour.title?.[locale] || '',
-      description: tour.seo?.description?.[locale] || tour.summary?.[locale] || '',
-      images: ogImageUrl ? [ogImageUrl] : [],
+      title: ogTitle,
+      description: rawDescription,
+      url: canonicalUrl,
+      siteName: 'Hindustan Yatra',
+      locale: locale === 'kn' ? 'kn_IN' : 'en_IN',
+      type: 'website',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: tour.title?.[locale] || 'Hindustan Yatra tour package',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ogTitle,
+      description: rawDescription,
+      images: [ogImageUrl],
     },
   };
 }
@@ -108,8 +143,12 @@ export default async function TourDetailPage({
 }) {
   const { locale, slug } =
     await params;
-  const tTour = await getTranslations({ locale, namespace: 'tour' });
-  const tCategory = await getTranslations({ locale, namespace: 'categories' });
+  const [tTour, tCategory, tSections, tDestinations] = await Promise.all([
+    getTranslations({ locale, namespace: 'tour' }),
+    getTranslations({ locale, namespace: 'categories' }),
+    getTranslations({ locale, namespace: 'sections' }),
+    getTranslations({ locale, namespace: 'destinations' }),
+  ]);
 
   const result = await lookupTourBySlug(slug);
 
@@ -142,32 +181,103 @@ export default async function TourDetailPage({
 
   const hasPrice = typeof tour.priceFrom === 'number' && Number.isFinite(tour.priceFrom) && tour.priceFrom > 0;
   const heroImageUrl = resolveHeroImageUrl(tour);
+  const pageUrl = getCanonicalUrl(locale, { pathname: '/tour/[slug]', params: { slug } });
+  const homeUrl = getCanonicalUrl(locale, '/');
+  const destinationsUrl = getCanonicalUrl(locale, '/destinations');
+  const tourTitle = tour.title?.[locale] || tour.title?.en || slug;
+  const tourSummary = tour.summary?.[locale] || tour.summary?.en || '';
+
+  const validReviews = Array.isArray(tour.reviews)
+    ? tour.reviews.filter((r) => typeof r.rating === 'number' && r.rating > 0)
+    : [];
+  const averageRating = validReviews.length > 0
+    ? Number(
+        (
+          validReviews.reduce((acc, r) => acc + Math.max(1, Math.min(5, r.rating)), 0) /
+          validReviews.length
+        ).toFixed(1)
+      )
+    : null;
+
+  const touristTripSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    '@id': `${pageUrl}#trip`,
+    url: pageUrl,
+    name: tourTitle,
+    description: tourSummary,
+    touristType: tour.category,
+    inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
+    image: heroImageUrl || DEFAULT_OG_IMAGE_URL,
+    provider: { '@id': ORGANIZATION_ID },
+    ...(Array.isArray(tour.itinerary) && tour.itinerary.length > 0
+      ? {
+          itinerary: {
+            '@type': 'ItemList',
+            numberOfItems: tour.itinerary.length,
+            itemListElement: tour.itinerary.map((day, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: day.title,
+              description: day.description,
+            })),
+          },
+        }
+      : {}),
+    ...(hasPrice
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: tour.currency ?? 'INR',
+            price: tour.priceFrom,
+            availability: 'https://schema.org/InStock',
+            url: pageUrl,
+          },
+        }
+      : {}),
+    ...(averageRating !== null
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: averageRating,
+            reviewCount: validReviews.length,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: validReviews.slice(0, 5).map((r) => ({
+            '@type': 'Review',
+            author: { '@type': 'Person', name: r.author },
+            reviewRating: {
+              '@type': 'Rating',
+              ratingValue: Math.max(1, Math.min(5, r.rating)),
+              bestRating: 5,
+              worstRating: 1,
+            },
+            reviewBody: r.comment,
+            ...(r.date ? { datePublished: r.date } : {}),
+          })),
+        }
+      : {}),
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: tSections('home_breadcrumb'), url: homeUrl },
+    { name: tDestinations('title'), url: destinationsUrl },
+    { name: tourTitle, url: pageUrl },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context':
-              'https://schema.org',
-            '@type':
-              'TouristTrip',
-            name:
-              tour.title[locale],
-            description:
-              tour.summary[locale],
-            touristType:
-              tour.category,
-            offers: hasPrice ? {
-              '@type': 'Offer',
-              priceCurrency:
-                tour.currency ??
-                'INR',
-              price:
-                tour.priceFrom,
-            } : undefined,
-          }),
+          __html: JSON.stringify(touristTripSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
         }}
       />
 
@@ -189,6 +299,19 @@ export default async function TourDetailPage({
 
   <div className="relative z-10 mx-auto flex min-h-[70svh] max-w-7xl items-end px-4 pb-8 pt-24 sm:min-h-[65vh] sm:px-6 sm:pb-12 md:px-12">
     <div className="max-w-4xl">
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-white/85 sm:text-sm">
+        <Link href="/" className="hover:text-white hover:underline underline-offset-4">
+          {tSections('home_breadcrumb')}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/destinations" className="hover:text-white hover:underline underline-offset-4">
+          {tDestinations('title')}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate text-white">
+          {tourTitle}
+        </span>
+      </nav>
       <div className="mb-3 inline-flex items-center rounded-full bg-black/40 px-4 py-2 text-sm font-bold text-white backdrop-blur-md sm:mb-4">
         {tCategory.has(tour.category) ? tCategory(tour.category) : tour.category}
       </div>

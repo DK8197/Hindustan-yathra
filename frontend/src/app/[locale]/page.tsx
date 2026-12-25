@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { getPathname } from '@/i18n/routing';
 
 import GoogleReviewSummary from '@/components/about/GoogleReviewSummary';
 import { HeroSection } from '@/components/sections/HeroSection';
@@ -9,6 +8,17 @@ import { ContactSection } from '@/components/sections/ContactSection';
 import SocialMediaFeed from '@/components/sections/SocialMediaFeed';
 
 import { getSocialLinks } from '@/lib/social-repository';
+import { getPublicUpcomingTours } from '@/lib/tours-repository';
+import {
+  buildPageMetadata,
+  BUSINESS_CONTACT,
+  DEFAULT_OG_IMAGE_URL,
+  getCanonicalUrl,
+  ORGANIZATION_ID,
+  SITE_URL,
+  SOCIAL_SAME_AS,
+  WEBSITE_ID,
+} from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -16,8 +26,6 @@ export async function generateMetadata({
   params: Promise<{ locale: 'en' | 'kn' }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-
-  const href = '/';
 
   const seoTitle =
     locale === 'kn'
@@ -30,8 +38,13 @@ export async function generateMetadata({
       : 'Book pilgrimage tours, family holidays, customized vacation packages, visa support, and international travel experiences with Hindustan Yatra in Hubballi.';
 
   return {
-    title: { absolute: seoTitle },
-    description: seoDescription,
+    ...buildPageMetadata({
+      locale,
+      href: '/',
+      title: seoTitle,
+      description: seoDescription,
+      absoluteTitle: true,
+    }),
     keywords: [
       'Hindustan Yatra',
       'Travel Agency Hubballi',
@@ -43,33 +56,6 @@ export async function generateMetadata({
       'Tour Packages in Karnataka',
       'Visa Assistance',
     ],
-    alternates: {
-      canonical: getPathname({ locale, href }),
-      languages: {
-        en: getPathname({ locale: 'en', href }),
-        kn: getPathname({ locale: 'kn', href }),
-        'x-default': getPathname({ locale: 'en', href }),
-      },
-    },
-    openGraph: {
-      title: seoTitle,
-      description: seoDescription,
-      type: 'website',
-      locale: locale === 'kn' ? 'kn_IN' : 'en_IN',
-      siteName: 'Hindustan Yatra',
-      images: [{
-        url: '/textures/hindustan-yatra-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Hindustan Yatra',
-      }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: seoTitle,
-      description: seoDescription,
-      images: ['/textures/hindustan-yatra-image.png'],
-    },
   };
 }
 
@@ -80,7 +66,10 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
 
-  const social = await getSocialLinks();
+  const [social, upcomingTours] = await Promise.all([
+    getSocialLinks(),
+    getPublicUpcomingTours(),
+  ]);
 
   const faqItems = [
     {
@@ -204,23 +193,32 @@ export default async function HomePage({
       ? 'ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ | ಹುಬ್ಬಳ್ಳಿಯ ಪ್ರವಾಸ ಸಂಸ್ಥೆ'
       : 'Hindustan Yatra | Travel Agency in Hubballi';
 
-  const organizationId = 'https://hindustanyatra.com/#organization';
-  const websiteId = 'https://hindustanyatra.com/#website';
-  const pageUrl = `https://hindustanyatra.com${getPathname({ locale, href: '/' })}`;
+  const pageUrl = getCanonicalUrl(locale, '/');
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
-    '@id': organizationId,
-    name: 'Hindustan Yatra',
-    slogan: 'Travel with New Experience',
-    url: 'https://hindustanyatra.com',
+    '@id': ORGANIZATION_ID,
+    name: BUSINESS_CONTACT.name,
+    slogan: BUSINESS_CONTACT.slogan,
+    url: SITE_URL,
+    logo: `${SITE_URL}/images/hindustan-yathra-logo.png`,
+    image: DEFAULT_OG_IMAGE_URL,
+    email: BUSINESS_CONTACT.email,
+    telephone: BUSINESS_CONTACT.phones[0],
+    priceRange: '₹₹',
     description: homepageDescription,
+    sameAs: [...SOCIAL_SAME_AS],
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '#123, 3rd Floor, Satellite Complex, Koppikar Road',
-      addressLocality: 'Hubballi',
-      addressRegion: 'Karnataka',
-      addressCountry: 'IN',
+      streetAddress: BUSINESS_CONTACT.streetAddress,
+      addressLocality: BUSINESS_CONTACT.city,
+      addressRegion: BUSINESS_CONTACT.region,
+      addressCountry: BUSINESS_CONTACT.country,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BUSINESS_CONTACT.geo.latitude,
+      longitude: BUSINESS_CONTACT.geo.longitude,
     },
     areaServed: {
       '@type': 'Country',
@@ -228,7 +226,8 @@ export default async function HomePage({
     },
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+919060085635',
+      telephone: BUSINESS_CONTACT.phones[0],
+      email: BUSINESS_CONTACT.email,
       contactType: 'customer service',
       availableLanguage: ['English', 'Kannada'],
     },
@@ -237,17 +236,17 @@ export default async function HomePage({
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': websiteId,
-    name: 'Hindustan Yatra',
-    url: 'https://hindustanyatra.com',
+    '@id': WEBSITE_ID,
+    name: BUSINESS_CONTACT.name,
+    url: SITE_URL,
     description: homepageDescription,
     inLanguage: ['en-IN', 'kn-IN'],
-    publisher: { '@id': organizationId },
+    publisher: { '@id': ORGANIZATION_ID },
     potentialAction: {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `https://hindustanyatra.com${getPathname({ locale: 'en', href: '/destinations' })}?q={search_term_string}`,
+        urlTemplate: `${getCanonicalUrl(locale, '/destinations')}?q={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
     },
@@ -261,33 +260,15 @@ export default async function HomePage({
     name: homepageTitle,
     description: homepageDescription,
     inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
-    isPartOf: { '@id': websiteId },
-    about: { '@id': organizationId },
-    author: { '@id': organizationId },
-    publisher: { '@id': organizationId },
+    primaryImageOfPage: DEFAULT_OG_IMAGE_URL,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORGANIZATION_ID },
+    author: { '@id': ORGANIZATION_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['#home-intro', '#home-faq'],
     },
-  };
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${pageUrl}#faq`,
-    description: locale === 'kn'
-      ? 'ಪ್ರವಾಸಗಳು, ಯೋಜನೆ, ಕಚೇರಿ, ವೀಸಾ ಮಾರ್ಗದರ್ಶನ ಮತ್ತು ಪ್ಯಾಕೇಜ್ ವಿವರಗಳ ಕುರಿತು ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಗಳು.'
-      : 'Answers about tour types, trip planning, the office, visa guidance, and package inclusions.',
-    mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
-    mainEntity: faqItems.map(({ question, answer }) => ({
-      '@type': 'Question',
-      name: question,
-      text: question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: answer,
-      },
-    })),
   };
 
   const definedTermsSchema = {
@@ -313,25 +294,6 @@ export default async function HomePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'HowTo',
-            name: locale === 'kn' ? 'ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ ಜೊತೆ ಪ್ರವಾಸವನ್ನು ಹೇಗೆ ಯೋಜಿಸಬೇಕು' : 'How to plan a trip with Hindustan Yatra',
-            description: homepageDescription,
-            inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
-            step: planningSteps.map((step, index) => ({
-              '@type': 'HowToStep',
-              position: index + 1,
-              name: step.name,
-              text: step.text,
-              url: `${pageUrl}#plan-step-${index + 1}`,
-            })),
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
           __html: JSON.stringify(websiteSchema),
         }}
       />
@@ -344,17 +306,11 @@ export default async function HomePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
           __html: JSON.stringify(definedTermsSchema),
         }}
       />
 
-        <HeroSection />
+        <HeroSection initialUpcomingTours={upcomingTours} />
 
         <div
           className="

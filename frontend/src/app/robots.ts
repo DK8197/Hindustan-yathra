@@ -1,125 +1,48 @@
-
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
+
+const DISALLOWED_PATHS = [
+  '/admin',
+  '/api',
+  '/en/dashboard',
+  '/kn/%E0%B2%A1%E0%B3%8D%E0%B2%AF%E0%B2%BE%E0%B2%B6%E0%B3%8D%E2%80%8C%E0%B2%AC%E0%B3%8B%E0%B2%B0%E0%B3%8D%E0%B2%A1%E0%B3%8D',
+  '/en/login',
+  '/kn/%E0%B2%B2%E0%B2%BE%E0%B2%97%E0%B2%BF%E0%B2%A8%E0%B3%8D',
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      // Allow all standard search engine crawlers
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api'],
+        disallow: DISALLOWED_PATHS,
       },
-
       // OpenAI crawlers
-      {
-        userAgent: 'GPTBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'OAI-SearchBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'ChatGPT-User',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-
+      { userAgent: 'GPTBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'OAI-SearchBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'ChatGPT-User', allow: '/', disallow: DISALLOWED_PATHS },
       // Anthropic
-      {
-        userAgent: 'ClaudeBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Claude-SearchBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Claude-User',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'anthropic-ai',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-
+      { userAgent: 'ClaudeBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Claude-SearchBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Claude-User', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'anthropic-ai', allow: '/', disallow: DISALLOWED_PATHS },
       // Google AI and search
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Google-Extended',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-
+      { userAgent: 'Googlebot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Google-Extended', allow: '/', disallow: DISALLOWED_PATHS },
       // Other AI search and indexing crawlers
-      {
-        userAgent: 'PerplexityBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Applebot-Extended',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Amazonbot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Bytespider',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'CCBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Meta-ExternalAgent',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Meta-ExternalFetcher',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'cohere-ai',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'YouBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'Diffbot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
-      {
-        userAgent: 'DuckAssistBot',
-        allow: '/',
-        disallow: ['/admin', '/api'],
-      },
+      { userAgent: 'PerplexityBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Applebot-Extended', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Amazonbot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Bytespider', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'CCBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Meta-ExternalAgent', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Meta-ExternalFetcher', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'cohere-ai', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'YouBot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Diffbot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'DuckAssistBot', allow: '/', disallow: DISALLOWED_PATHS },
     ],
-    sitemap: 'https://hindustanyatra.com/sitemap.xml',
-    host: 'https://hindustanyatra.com',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

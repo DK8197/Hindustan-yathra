@@ -19,24 +19,29 @@ export function Footer() {
     <footer className="relative border-t border-white/70 bg-gradient-to-b from-sky-200 to-sky-300/90 px-6 py-16 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] md:px-12">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-4">
         <div>
-          <h3 id="footer-brand-heading" className="font-display text-lg font-semibold text-sky-950">Hindustan Yatra</h3>
+          <h2 id="footer-brand-heading" className="font-display text-lg font-semibold text-sky-950">Hindustan Yatra</h2>
           <p className="mt-4 text-base leading-relaxed text-slate-700">{t('about')}</p>
         </div>
 
         <div>
-          <h4 id="footer-tour-categories-heading" className="text-base font-semibold text-sky-950">{t('tour_categories')}</h4>
+          <h2 id="footer-tour-categories-heading" className="text-base font-semibold text-sky-950">{t('tour_categories')}</h2>
           <ul className="mt-4 space-y-2 text-base">
             {categories.map((c) => (
-              <li key={c}>{tCat(c)}</li>
+              <li key={c}>
+                <Link className={linkCls} href={{ pathname: '/destinations', query: { q: c } }}>
+                  {tCat(c)}
+                </Link>
+              </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h4 id="footer-quick-links-heading" className="text-base font-semibold text-sky-950">{t('quick_links')}</h4>
+          <h2 id="footer-quick-links-heading" className="text-base font-semibold text-sky-950">{t('quick_links')}</h2>
           <ul className="mt-4 space-y-2 text-base">
             <li><Link className={linkCls} href="/destinations">{tNav('destinations')}</Link></li>
             <li><Link className={linkCls} href="/gallery">{tNav('gallery')}</Link></li>
+            <li><Link className={linkCls} href="/about">{tNav('about')}</Link></li>
             <li><Link className={linkCls} href="/contact">{tNav('contact')}</Link></li>
             <li><Link className={linkCls} href="/privacy-policy">{t('privacy_policy')}</Link></li>
             <li><Link className={linkCls} href="/cancellation-policy">{t('cancellation_policy')}</Link></li>
@@ -45,7 +50,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 id="footer-contact-heading" className="text-base font-semibold text-sky-950">{t('contact_us')}</h4>
+          <h2 id="footer-contact-heading" className="text-base font-semibold text-sky-950">{t('contact_us')}</h2>
           <ul className="mt-4 space-y-3 text-base text-slate-700">
             <li className="flex items-start gap-2"><MapPin aria-hidden="true" size={16} className={`mt-0.5 ${iconCls}`} /> <span>{tContact('address')}</span></li>
             <li className="flex items-center gap-2"><Phone aria-hidden="true" size={16} className={iconCls} /><a className={contactLinkCls} href="tel:+919060085635">+91 9060085635</a></li>

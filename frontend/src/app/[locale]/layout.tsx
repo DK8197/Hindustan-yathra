@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { routing } from '@/i18n/routing';
 import { QueryProvider } from '@/lib/query-provider';
+import { DEFAULT_OG_IMAGE_PATH, SITE_URL } from '@/lib/seo';
 
 import { Navbar } from '@/components/ui/Navbar';
 import { Footer } from '@/components/ui/Footer';
@@ -34,35 +35,34 @@ export async function generateMetadata({
   });
 
   return {
-    metadataBase: new URL('https://hindustanyatra.com'),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: `${t('name')} | ${t('tagline')}`,
       template: `%s | ${t('name')}`,
     },
     description: t('tagline'),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        en: '/en',
-        kn: '/kn',
-      },
-    },
     openGraph: {
       siteName: t('name'),
       title: t('name'),
       description: t('tagline'),
       locale: locale === 'kn' ? 'kn_IN' : 'en_IN',
       type: 'website',
+      images: [
+        {
+          url: DEFAULT_OG_IMAGE_PATH,
+          width: 1200,
+          height: 630,
+          alt: `${t('name')} — ${t('tagline')}`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
+      images: [DEFAULT_OG_IMAGE_PATH],
     },
     robots: {
       index: true,
       follow: true,
-    },
-    other: {
-      'theme-color': '#0b1220',
     },
   };
 }

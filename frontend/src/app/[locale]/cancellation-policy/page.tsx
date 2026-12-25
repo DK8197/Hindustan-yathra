@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { PolicyPage } from '@/components/sections/PolicyPage';
-import { getPathname } from '@/i18n/routing';
 import { cancellationPolicy } from '@/lib/policy-content';
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getCanonicalUrl,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 
 type Params = { locale: 'en' | 'kn' };
-const href = '/cancellation-policy';
+const href = '/cancellation-policy' as const;
 
 export async function generateMetadata({
   params,
@@ -12,20 +19,52 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
-
-  return {
-    title: cancellationPolicy.title,
-    description: cancellationPolicy.description,
-    alternates: {
-      canonical: getPathname({ locale, href }),
-      languages: {
-        en: getPathname({ locale: 'en', href }),
-        kn: getPathname({ locale: 'kn', href }),
-      },
-    },
-  };
+  return buildPageMetadata({
+    locale,
+    href,
+    title: cancellationPolicy.seoTitle[locale],
+    description: cancellationPolicy.seoDescription[locale],
+  });
 }
 
-export default function CancellationPolicyPage() {
-  return <PolicyPage doc={cancellationPolicy} />;
+export default async function CancellationPolicyPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { locale } = await params;
+  const tSections = await getTranslations({ locale, namespace: 'sections' });
+  const pageUrl = getCanonicalUrl(locale, href);
+  const homeUrl = getCanonicalUrl(locale, '/');
+
+  const webPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: cancellationPolicy.seoTitle[locale],
+    description: cancellationPolicy.seoDescription[locale],
+    inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: tSections('home_breadcrumb'), url: homeUrl },
+    { name: cancellationPolicy.seoTitle[locale], url: pageUrl },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <PolicyPage doc={cancellationPolicy} />
+    </>
+  );
 }

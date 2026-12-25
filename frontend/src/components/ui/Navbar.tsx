@@ -239,7 +239,7 @@ export function Navbar() {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Visit Hindustan Yathra on ${name} (opens in a new tab)`}
+          aria-label={`Visit Hindustan Yatra on ${name} (opens in a new tab)`}
           title={name}
           className={
             mobile
@@ -266,12 +266,12 @@ export function Navbar() {
           <Link
             href="/"
             onClick={closeMobileMenu}
-            aria-label="Hindustan Yathra home"
+            aria-label="Hindustan Yatra home"
             className="logo-3d flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <Image
               src="/images/hindustan-yathra-logo.png"
-              alt="Hindustan Yathra — travel with new experience"
+              alt="Hindustan Yatra — travel with new experience"
               width={220}
               height={80}
               priority

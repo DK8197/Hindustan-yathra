@@ -149,7 +149,8 @@ def get_tour_by_slug(slug):
     tour = (
         Tour.query
         .filter(
-            Tour.slug == slug
+            Tour.slug == slug,
+            Tour.active == True
         )
         .first_or_404()
     )
@@ -192,7 +193,8 @@ def get_related_tours(slug):
     current = (
         Tour.query
         .filter(
-            Tour.slug == slug
+            Tour.slug == slug,
+            Tour.active == True
         )
         .first_or_404()
     )

@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { PolicyPage } from '@/components/sections/PolicyPage';
-import { getPathname } from '@/i18n/routing';
 import { groupTourTerms } from '@/lib/policy-content';
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getCanonicalUrl,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 
 type Params = { locale: 'en' | 'kn' };
-const href = '/group-tour-terms';
+const href = '/group-tour-terms' as const;
 
 export async function generateMetadata({
   params,
@@ -12,20 +19,52 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
-
-  return {
-    title: groupTourTerms.title,
-    description: groupTourTerms.description,
-    alternates: {
-      canonical: getPathname({ locale, href }),
-      languages: {
-        en: getPathname({ locale: 'en', href }),
-        kn: getPathname({ locale: 'kn', href }),
-      },
-    },
-  };
+  return buildPageMetadata({
+    locale,
+    href,
+    title: groupTourTerms.seoTitle[locale],
+    description: groupTourTerms.seoDescription[locale],
+  });
 }
 
-export default function GroupTourTermsPage() {
-  return <PolicyPage doc={groupTourTerms} />;
+export default async function GroupTourTermsPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { locale } = await params;
+  const tSections = await getTranslations({ locale, namespace: 'sections' });
+  const pageUrl = getCanonicalUrl(locale, href);
+  const homeUrl = getCanonicalUrl(locale, '/');
+
+  const webPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: groupTourTerms.seoTitle[locale],
+    description: groupTourTerms.seoDescription[locale],
+    inLanguage: locale === 'kn' ? 'kn-IN' : 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: tSections('home_breadcrumb'), url: homeUrl },
+    { name: groupTourTerms.seoTitle[locale], url: pageUrl },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <PolicyPage doc={groupTourTerms} />
+    </>
+  );
 }

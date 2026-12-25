@@ -1,32 +1,38 @@
 import type { MetadataRoute } from 'next';
 import { getAllTourSlugs } from '@/lib/tours-repository';
 import { getPathname, routing } from '@/i18n/routing';
-
-const BASE_URL = 'https://hindustanyatra.com';
+import { SITE_URL } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await getAllTourSlugs();
+  const rawSlugs = await getAllTourSlugs();
+  const slugs = Array.from(new Set(rawSlugs.filter((s) => typeof s === 'string' && s.trim().length > 0)));
   const entries: MetadataRoute.Sitemap = [];
 
-  const staticPaths = ['/', '/destinations', '/gallery', '/contact', '/about'] as const;
+  const staticPaths = [
+    '/',
+    '/destinations',
+    '/gallery',
+    '/contact',
+    '/about',
+    '/privacy-policy',
+    '/cancellation-policy',
+    '/group-tour-terms',
+  ] as const;
+
+  const buildLanguages = (href: Parameters<typeof getPathname>[0]['href']) => ({
+    en: `${SITE_URL}${getPathname({ locale: 'en', href })}`,
+    kn: `${SITE_URL}${getPathname({ locale: 'kn', href })}`,
+    'x-default': `${SITE_URL}${getPathname({ locale: 'en', href })}`,
+  });
 
   for (const locale of routing.locales) {
     for (const href of staticPaths) {
-      const url = `${BASE_URL}${getPathname({ locale, href })}`;
       entries.push({
-        url,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: href === '/' ? 1 : 0.7,
+        url: `${SITE_URL}${getPathname({ locale, href })}`,
         alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((otherLocale) => [
-              otherLocale,
-              `${BASE_URL}${getPathname({ locale: otherLocale, href })}`,
-            ])
-          ),
+          languages: buildLanguages(href),
         },
       });
     }
@@ -34,22 +40,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const slug of slugs) {
       const href = { pathname: '/tour/[slug]', params: { slug } } as const;
       entries.push({
-        url: `${BASE_URL}${getPathname({ locale, href })}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.8,
+        url: `${SITE_URL}${getPathname({ locale, href })}`,
         alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((otherLocale) => [
-              otherLocale,
-              `${BASE_URL}${getPathname({ locale: otherLocale, href })}`,
-            ])
-          ),
+          languages: buildLanguages(href),
         },
       });
     }
   }
-
 
   return entries;
 }

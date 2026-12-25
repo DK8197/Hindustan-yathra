@@ -9,7 +9,8 @@ import {
 } from 'next/font/google';
 
 import './globals.css';
-import { getCdnImageUrl, IMAGE_CDN_BASE_URL } from '@/lib/image-cdn';
+import { IMAGE_CDN_BASE_URL } from '@/lib/image-cdn';
+import { DEFAULT_OG_IMAGE_PATH, SITE_URL } from '@/lib/seo';
 
 // Closest open-source matches to the brochure lettering: bold humanist sans + calligraphic script.
 const brochureHead = Cabin({
@@ -49,9 +50,7 @@ const kannada = Noto_Sans_Kannada({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    'https://hindustanyatra.com'
-  ),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default:
@@ -64,59 +63,57 @@ export const metadata: Metadata = {
     "Hindustan Yatra is a trusted travel agency in Hubballi offering pilgrimage tours, customized holidays, family vacations, honeymoon packages, visa assistance, and international tour packages.",
 
   keywords: [
-  "Travel Agency Hubballi",
-  "Travel Agency Hubli",
-  "Hindustan Yatra",
-  "Hindusthan Yathra",
-  "Hindustan Yathra",
-  "Pilgrimage Tours",
-  "Chardham Yatra",
-  "Kashi Tour",
-  "Nepal Tour",
-  "Bhutan Tour",
-  "Sri Lanka Ramayana Tour",
-  "Family Tour Packages",
-  "International Tours",
-],
+    "Travel Agency Hubballi",
+    "Travel Agency Hubli",
+    "Hindustan Yatra",
+    "Pilgrimage Tours",
+    "Chardham Yatra",
+    "Kashi Tour",
+    "Nepal Tour",
+    "Bhutan Tour",
+    "Sri Lanka Ramayana Tour",
+    "Family Tour Packages",
+    "International Tours",
+  ],
   openGraph: {
     title: 'Hindustan Yatra',
     description:
       'Discover curated travel experiences across India and international destinations.',
-    url: 'https://hindustanyatra.com',
+    url: SITE_URL,
     siteName: 'Hindustan Yatra',
     type: 'website',
     images: [
-    {
-      url: "/textures/hindustan-yatra-image.png",
-      width: 1200,
-      height: 630,
-      alt: "Hindustan Yatra",
-    },
-  ],
+      {
+        url: DEFAULT_OG_IMAGE_PATH,
+        width: 1200,
+        height: 630,
+        alt: "Hindustan Yatra — Travel with New Experience",
+      },
+    ],
   },
 
   twitter: {
-  card: "summary_large_image",
-  title: "Hindustan Yatra",
-  description:
-    "Trusted Travel Agency in Hubballi for Domestic & International Tours.",
-  images: ["/textures/hindustan-yatra-image.png"],
-    },
-
-    authors: [
-  {
-    name: "Hindustan Yatra",
-    url: "https://hindustanyatra.com",
+    card: "summary_large_image",
+    title: "Hindustan Yatra",
+    description:
+      "Trusted Travel Agency in Hubballi for Domestic & International Tours.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
-],
+
+  authors: [
+    {
+      name: "Hindustan Yatra",
+      url: SITE_URL,
+    },
+  ],
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-  icon: "/textures/favicon.ico",
-  apple: "/textures/apple-touch-icon.png",
-},
+    icon: "/textures/favicon.ico",
+    apple: "/textures/apple-touch-icon.png",
+  },
   other: {
     'theme-color': '#0b1220',
   },
@@ -147,13 +144,6 @@ export default async function RootLayout({
         <link
           rel="dns-prefetch"
           href={`//${new URL(IMAGE_CDN_BASE_URL).host}`}
-        />
-
-        {/* The shared landscape hero artwork is used on both mobile and desktop. */}
-        <link
-          rel="preload"
-          as="image"
-          href={getCdnImageUrl('images-confidential/hero-desktop.webp')}
         />
       </head>
 
