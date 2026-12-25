@@ -23,9 +23,15 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { normalizeImageUrl } from '@/lib/image-cdn';
+import {
+  buildTourImageAlt,
+  getTourLinkLocale,
+  getTourTitle,
+} from '@/lib/tour-seo';
 import type { UpcomingTour } from '@/types/tour';
 
 const SLIDE_INTERVAL_MS = 5000;
+const MOBILE_SLIDE_INTERVAL_MS = 8000;
 
 // Verified photos from company awards, media features, milestones, and leadership events.
 export const DESKTOP_SLIDES = [
@@ -385,14 +391,16 @@ function HeroAlbumComponent({
     setOrientations((current) => (current[src] === next ? current : { ...current, [src]: next }));
   }, []);
 
+  const slideIntervalMs = isMobile ? MOBILE_SLIDE_INTERVAL_MS : SLIDE_INTERVAL_MS;
+
   useEffect(() => {
     if (paused || combinedItems.length <= 1) return;
     const id = window.setInterval(() => {
       if (document.hidden) return;
       setActive((current) => (current + 1) % combinedItems.length);
-    }, SLIDE_INTERVAL_MS);
+    }, slideIntervalMs);
     return () => window.clearInterval(id);
-  }, [paused, active, combinedItems.length]);
+  }, [paused, active, combinedItems.length, slideIntervalMs]);
 
   const isViewingUpcoming = upcomingCount > 0 && active < upcomingCount;
 
@@ -513,10 +521,8 @@ function HeroAlbumComponent({
               if (item.kind === 'tour') {
                 const { tour, isOngoing, daysUntilStart } = item;
                 const size = isMobile ? TOUR_CARD_SIZE.mobile : TOUR_CARD_SIZE.desktop;
-                const tourTitle =
-                  (locale === 'kn' ? tour.title?.kn : tour.title?.en) ||
-                  tour.title?.en ||
-                  tour.slug;
+                const tourTitle = getTourTitle(tour, locale);
+                const linkLocale = getTourLinkLocale(tour, locale);
                 const imageUrl = normalizeImageUrl(tour.heroImage || '');
                 const dateLabel = formatDateRange(tour.start_date, tour.end_date, locale);
                 const hasPrice =
@@ -560,7 +566,7 @@ function HeroAlbumComponent({
                       transition: `transform 700ms ${EASE_OUT}, opacity 500ms ${EASE_OUT}`,
                     }}
                   >
-                    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] bg-white">
+                    <article className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] bg-white">
                       {/* Animated diagonal sheen across flashy card */}
                       {isActive && !shouldReduceMotion && (
                         <div
@@ -613,11 +619,12 @@ function HeroAlbumComponent({
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
-                            alt={isActive ? tourTitle : ''}
+                            alt={buildTourImageAlt(tour, locale)}
                             fill
                             sizes="(min-width: 1024px) 460px, 100vw"
                             unoptimized
                             priority={!isMobile && index === 0}
+                            loading={!isMobile && index === 0 ? undefined : 'lazy'}
                             className="object-cover"
                           />
                         ) : (
@@ -673,31 +680,38 @@ function HeroAlbumComponent({
                           </span>
                         </div>
 
-                        <p
+                        <h2
                           className={`mt-0.5 line-clamp-1 text-sm font-bold tracking-tight text-slate-900 sm:text-base ${
                             isKannada ? 'font-kannada' : 'font-display'
                           }`}
                         >
-                          {tourTitle}
-                        </p>
+                          <Link
+                            href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
+                            locale={linkLocale}
+                            hrefLang={linkLocale}
+                            onClick={(e) => {
+                              if (didSwipe.current) e.preventDefault();
+                            }}
+                            tabIndex={isActive ? 0 : -1}
+                            className="rounded after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700"
+                          >
+                            {tourTitle}
+                          </Link>
+                        </h2>
 
-                        <Link
-                          href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
-                          onClick={(e) => {
-                            if (didSwipe.current) e.preventDefault();
-                          }}
-                          tabIndex={isActive ? 0 : -1}
-                          className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-sm transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-1 ${
+                        <span
+                          aria-hidden="true"
+                          className={`mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-sm transition-[transform,background-color] duration-150 ease-out ${
                             isOngoing
-                              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500'
-                              : 'bg-gradient-to-r from-saffron-700 to-amber-600 hover:from-saffron-600 hover:to-amber-500'
+                              ? 'bg-gradient-to-r from-emerald-600 to-teal-600'
+                              : 'bg-gradient-to-r from-saffron-700 to-amber-600'
                           } ${isKannada ? 'font-kannada' : ''}`}
                         >
                           <span>{t('view_tour_cta')}</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                        </span>
                       </figcaption>
-                    </div>
+                    </article>
                   </figure>
                 );
               }

@@ -72,6 +72,7 @@ class UpcomingTour(db.Model):
             "title": tour_data.get("title", {}),
             "summary": tour_data.get("summary", {}),
             "heroImage": tour_data.get("heroImage"),
+            "destinations": tour_data.get("destinations", []),
             "category": self.tour.category if self.tour else tour_data.get("category"),
             "durationDays": tour_data.get("durationDays"),
             "durationNights": tour_data.get("durationNights"),

@@ -20,6 +20,12 @@ import {
   X,
 } from 'lucide-react';
 import { normalizeImageUrl } from '@/lib/image-cdn';
+import {
+  buildTourImageAlt,
+  getTourLinkLocale,
+  getTourSummary,
+  getTourTitle,
+} from '@/lib/tour-seo';
 import type { Tour } from '@/types/tour';
 
 type Props = {
@@ -32,9 +38,6 @@ type Props = {
 
 type TourType = 'all' | 'domestic' | 'international' | 'custom';
 type Region = 'all' | 'north' | 'south' | 'east' | 'west';
-
-const INITIAL_COUNT = 8;
-const PAGE_SIZE = 8;
 
 const categoryIcons: Record<string, typeof Heart> = {
   honeymoon: Heart,
@@ -233,12 +236,6 @@ function matchesRegion(
   );
 }
 
-const getTitle = (tour: Tour, locale: 'en' | 'kn') =>
-  locale === 'kn' ? tour.title?.kn || tour.title?.en || '' : tour.title?.en || '';
-
-const getSummary = (tour: Tour, locale: 'en' | 'kn') =>
-  locale === 'kn' ? tour.summary?.kn || tour.summary?.en || '' : tour.summary?.en || '';
-
 export default function DestinationsExplorer({
   tours,
   locale,
@@ -250,6 +247,11 @@ export default function DestinationsExplorer({
   const tTour = useTranslations('tour');
   const tCategory = useTranslations('categories');
 
+  const activeTours = useMemo(
+    () => tours.filter((tour) => tour.active !== false),
+    [tours],
+  );
+
   // The hero form sends ?q=...; initialQuery is a fallback.
   const searchParams = useSearchParams();
   const urlQuery = (searchParams.get('q') ?? initialQuery).trim().slice(0, 100);
@@ -259,7 +261,6 @@ export default function DestinationsExplorer({
   const [tourType, setTourType] = useState<TourType>('all');
   const [region, setRegion] = useState<Region>('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
 
   const categoryRailRef = useRef<HTMLDivElement>(null);
 
@@ -278,10 +279,6 @@ export default function DestinationsExplorer({
     return () => window.clearTimeout(timeoutId);
   }, [search]);
 
-  useEffect(() => {
-    setVisibleCount(INITIAL_COUNT);
-  }, [debouncedSearch, tourType, region, selectedCategory]);
-
   const scrollCategories = (direction: -1 | 1) => {
     const rail = categoryRailRef.current;
     if (!rail) return;
@@ -293,8 +290,8 @@ export default function DestinationsExplorer({
   };
 
   const categories = useMemo(
-    () => ['all', ...Array.from(new Set(tours.map((tour) => tour.category).filter(Boolean)))],
-    [tours],
+    () => ['all', ...Array.from(new Set(activeTours.map((tour) => tour.category).filter(Boolean)))],
+    [activeTours],
   );
 
   const getCategoryLabel = (category: string) => {
@@ -304,9 +301,9 @@ export default function DestinationsExplorer({
   };
 
   const indexedTours = useMemo(() => {
-    return tours.map((tour, index) => {
-      const title = getTitle(tour, locale);
-      const summary = getSummary(tour, locale);
+    return activeTours.map((tour, index) => {
+      const title = getTourTitle(tour, locale);
+      const summary = getTourSummary(tour, locale);
       const destinations = tour.destinations || [];
       const category = tour.category || '';
       const region = tour.region || '';
@@ -350,7 +347,7 @@ export default function DestinationsExplorer({
         indexedData,
       };
     });
-  }, [tours, locale]);
+  }, [activeTours, locale]);
 
   const filteredTours = useMemo(() => {
     const rawQuery = debouncedSearch.trim();
@@ -404,7 +401,7 @@ export default function DestinationsExplorer({
 
   // Featured cards are links, so skip inactive ("Coming Soon") tours.
   const featuredTours = filteredTours.filter((tour) => tour.featured && tour.active);
-  const displayedTours = filteredTours.slice(0, visibleCount);
+  const displayedTours = filteredTours;
   const hasActiveFilters =
     Boolean(search.trim()) ||
     tourType !== 'all' ||
@@ -638,18 +635,21 @@ export default function DestinationsExplorer({
               const image = normalizeImageUrl(tour.heroImage || '');
               const CategoryIcon =
                 categoryIcons[(tour.category || '').toLowerCase()] || Plane;
+              const title = getTourTitle(tour, locale);
+              const summary = getTourSummary(tour, locale);
+              const linkLocale = getTourLinkLocale(tour, locale);
 
               return (
-                <Link
+                <article
                   key={tour.id}
-                  href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
-                  className="group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10 transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10 transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   {image && (
                     <Image
                       src={image}
-                      alt={getTitle(tour, locale)}
+                      alt={buildTourImageAlt(tour, locale)}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 1023px) 100vw, 33vw"
                       className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
                     />
@@ -668,8 +668,19 @@ export default function DestinationsExplorer({
                     )}
                   </div>
                   <div className="absolute bottom-0 w-full p-5 text-white sm:p-6">
-                    <h3 className="text-2xl font-bold">{getTitle(tour, locale)}</h3>
-                    <p className="mt-3 line-clamp-2 text-white/90">{getSummary(tour, locale)}</p>
+                    <h3 className="text-2xl font-bold">
+                      <Link
+                        href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
+                        locale={linkLocale}
+                        hrefLang={linkLocale}
+                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                      >
+                        {title}
+                      </Link>
+                    </h3>
+                    {summary && (
+                      <p className="mt-3 line-clamp-2 text-white/90">{summary}</p>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-2">
                       <span className="rounded-full bg-black/40 border border-white/15 px-3 py-1 text-xs">
                         {renderPrice(tour.priceFrom)}
@@ -682,7 +693,7 @@ export default function DestinationsExplorer({
                       </span>
                     </div>
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
@@ -740,18 +751,25 @@ export default function DestinationsExplorer({
           </div>
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
-            {displayedTours.map((tour) => {
+            {displayedTours.map((tour, index) => {
               const image = normalizeImageUrl(tour.heroImage || '');
               const CategoryIcon =
                 categoryIcons[(tour.category || '').toLowerCase()] || Plane;
+              const title = getTourTitle(tour, locale);
+              const summary = getTourSummary(tour, locale);
+              const linkLocale = getTourLinkLocale(tour, locale);
 
-              const cardContent = (
-                <>
+              return (
+                <article
+                  key={tour.id}
+                  className="group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
                   {image && (
                     <Image
                       src={image}
-                      alt={getTitle(tour, locale)}
+                      alt={buildTourImageAlt(tour, locale)}
                       fill
+                      loading={index < 4 ? undefined : 'lazy'}
                       sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 25vw"
                       className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
                     />
@@ -784,67 +802,31 @@ export default function DestinationsExplorer({
                     </div>
 
                     <h3 className="line-clamp-2 text-xl font-bold leading-snug">
-                      {getTitle(tour, locale)}
+                      <Link
+                        href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
+                        locale={linkLocale}
+                        hrefLang={linkLocale}
+                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400"
+                      >
+                        {title}
+                      </Link>
                     </h3>
 
-                    <div className="mt-4 flex justify-end">
-                      {tour.active ? (
-                        <span className="text-sm font-medium">{t('view_journey')} →</span>
-                      ) : (
-                        <span className="rounded-full bg-orange-700 px-3 py-1 text-xs font-semibold text-white">
-                          Coming Soon
-                        </span>
-                      )}
+                    {summary && (
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/85">
+                        {summary}
+                      </p>
+                    )}
+
+                    <div className="mt-3 flex justify-end">
+                      <span aria-hidden="true" className="text-sm font-medium">
+                        {t('view_journey')} →
+                      </span>
                     </div>
                   </div>
-                </>
-              );
-
-              const cardClass =
-                'group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10';
-
-              if (tour.active) {
-                return (
-                  <Link
-                    key={tour.id}
-                    href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
-                    className={`${cardClass} transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
-                  >
-                    {cardContent}
-                  </Link>
-                );
-              }
-
-              return (
-                <div key={tour.id} className={`${cardClass} opacity-90`}>
-                  {cardContent}
-                </div>
+                </article>
               );
             })}
-          </div>
-        )}
-
-        {filteredTours.length > visibleCount && (
-          <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((previous) => previous + PAGE_SIZE)}
-              className="min-h-12 rounded-full bg-himalaya-900 px-7 py-3.5 font-semibold text-white shadow-[0_12px_28px_-16px_rgba(12,27,40,0.8)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-himalaya-800 hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 motion-reduce:transition-none motion-reduce:active:scale-100"
-            >
-              {t('view_more')}
-            </button>
-          </div>
-        )}
-
-        {visibleCount > INITIAL_COUNT && (
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount(INITIAL_COUNT)}
-              className="min-h-12 rounded-full border border-slate-200 bg-white px-7 py-3.5 font-semibold text-slate-700 transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-600 motion-reduce:transition-none motion-reduce:active:scale-100"
-            >
-              {t('show_less')}
-            </button>
           </div>
         )}
       </section>

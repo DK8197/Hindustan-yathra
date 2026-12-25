@@ -11,8 +11,6 @@ import { searchTours } from '@/lib/search/tours-search';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { Link } from '@/i18n/routing';
 
-const SPRING_SNAPPY = { type: 'spring', stiffness: 400, damping: 30 } as const;
-
 export function FeaturedToursSearch({
   tours,
 }: {
@@ -21,12 +19,13 @@ export function FeaturedToursSearch({
   const t = useTranslations('sections');
   const shouldReduceMotion = useReducedMotion();
 
+  const activeTours = tours.filter((tour) => tour.active !== false);
+
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Tour[]>(tours);
+  const [results, setResults] = useState<Tour[]>(activeTours);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const [showAll, setShowAll] = useState(false);
 
   const debouncedQuery =
     useDebouncedValue(query, 300);
@@ -37,7 +36,7 @@ export function FeaturedToursSearch({
 
     async function performSearch() {
       if (!debouncedQuery.trim()) {
-        setResults(tours);
+        setResults(tours.filter((tour) => tour.active !== false));
         setSearchError(false);
         setLoading(false);
         return;
@@ -50,7 +49,9 @@ export function FeaturedToursSearch({
         const data =
           await searchTours(debouncedQuery, controller.signal);
 
-        if (!cancelled) setResults(data);
+        if (!cancelled) {
+          setResults(data.filter((tour) => tour.active !== false));
+        }
       } catch {
         if (!cancelled) {
           setResults([]);
@@ -69,10 +70,7 @@ export function FeaturedToursSearch({
     };
   }, [debouncedQuery, retryCount, tours]);
 
-  const displayedResults =
-    query.trim() || showAll
-      ? results
-      : results.slice(0, 8);
+  const displayedResults = results;
 
   return (
     <>
@@ -130,57 +128,12 @@ export function FeaturedToursSearch({
         {displayedResults.map((tour, i) => (
           <div
             key={tour.slug}
-            className={`w-full min-w-0 sm:w-[calc(50%_-_0.75rem)] lg:w-[calc(33.333333%_-_1rem)] ${!query.trim() && !showAll && i >= 4 ? 'hidden sm:block' : ''}`}
+            className="w-full min-w-0 sm:w-[calc(50%_-_0.75rem)] lg:w-[calc(33.333333%_-_1rem)]"
           >
-            <TourCard tour={tour} index={i} priority={i === 0} />
+            <TourCard tour={tour} index={i} priority={false} />
           </div>
         ))}
       </div>
-
-      {!query.trim() && results.length > 4 && !showAll && (
-          <div className="mt-8 flex justify-center sm:hidden">
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              whileHover={{ scale: 1.02 }}
-              transition={SPRING_SNAPPY}
-              type="button"
-              onClick={() => setShowAll(true)}
-              className="min-h-11 rounded-full bg-saffron-700 px-8 py-3 text-base font-medium text-white transition-colors hover:bg-saffron-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-2"
-            >
-              {t('view_more_tours')}
-            </motion.button>
-          </div>
-      )}
-
-      {!query.trim() && results.length > 8 && !showAll && (
-        <div className="mt-8 hidden justify-center sm:flex">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={SPRING_SNAPPY}
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="min-h-11 rounded-full bg-saffron-700 px-8 py-3 text-base font-medium text-white transition-colors hover:bg-saffron-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-2"
-          >
-            {t('view_more_tours')}
-          </motion.button>
-        </div>
-      )}
-
-      {!query.trim() && showAll && results.length > 4 && (
-        <div className="mt-8 flex justify-center">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={SPRING_SNAPPY}
-            type="button"
-            onClick={() => setShowAll(false)}
-            className="rounded-full border border-himalaya-700 bg-white px-8 py-3 font-medium text-himalaya-900 transition hover:bg-himalaya-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-700 focus-visible:ring-offset-2"
-          >
-            {t('show_less_tours')}
-          </motion.button>
-        </div>
-      )}
 
       {!loading && results.length === 0 && (
         <div className="col-span-full py-10 text-center" role={searchError ? 'alert' : 'status'}>

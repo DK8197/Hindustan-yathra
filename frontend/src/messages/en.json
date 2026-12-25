@@ -132,7 +132,9 @@
     "retry_search": "Try again",
     "view_more_tours": "View more journeys",
     "show_less_tours": "Show fewer journeys",
-    "search_results_count": "{count} matching journeys"
+    "search_results_count": "{count} matching journeys",
+    "related_tours": "Related Tour Packages",
+    "related_tours_subtitle": "Explore similar destinations and curated itineraries."
   },
   "tour": {
     "itinerary": "Itinerary",

@@ -1,0 +1,85 @@
+import type { AppLocale } from '@/i18n/routing';
+import type { Tour, UpcomingTour } from '@/types/tour';
+
+const ORIGIN_HUBS = new Set([
+  'bengaluru',
+  'bangalore',
+  'hubli',
+  'hubballi',
+]);
+
+type TitleCarrier = Pick<Tour, 'slug' | 'title'> | Pick<UpcomingTour, 'slug' | 'title'>;
+type SummaryCarrier = Pick<Tour, 'summary'> | Pick<UpcomingTour, 'summary'>;
+
+export function hasKannadaTranslation(
+  tour: Pick<Tour, 'title'> | Pick<UpcomingTour, 'title'>,
+): boolean {
+  return Boolean(tour.title?.kn?.trim());
+}
+
+export function getTourTitle(tour: TitleCarrier, locale: AppLocale): string {
+  if (locale === 'kn') {
+    return tour.title?.kn?.trim() || tour.title?.en?.trim() || tour.slug;
+  }
+  return tour.title?.en?.trim() || tour.title?.kn?.trim() || tour.slug;
+}
+
+export function getTourSummary(tour: SummaryCarrier, locale: AppLocale): string {
+  if (locale === 'kn') {
+    return tour.summary?.kn?.trim() || tour.summary?.en?.trim() || '';
+  }
+  return tour.summary?.en?.trim() || tour.summary?.kn?.trim() || '';
+}
+
+export function getTourLinkLocale(
+  tour: Pick<Tour, 'title'> | Pick<UpcomingTour, 'title'>,
+  locale: AppLocale,
+): AppLocale {
+  if (locale === 'kn' && !hasKannadaTranslation(tour)) {
+    return 'en';
+  }
+  return locale;
+}
+
+export function getDisplayDestinations(
+  destinations: string[] | undefined,
+  title: string,
+): string[] {
+  if (!Array.isArray(destinations) || destinations.length === 0) return [];
+
+  const lowerTitle = title.toLowerCase();
+  const nonHubDestinations = destinations
+    .map((d) => d.trim())
+    .filter((d) => d.length > 0 && !ORIGIN_HUBS.has(d.toLowerCase()));
+
+  const source =
+    nonHubDestinations.length > 0
+      ? nonHubDestinations
+      : destinations.map((d) => d.trim()).filter(Boolean);
+
+  return source.filter((d) => !lowerTitle.includes(d.toLowerCase()));
+}
+
+export function buildTourImageAlt(
+  tour:
+    | Pick<Tour, 'slug' | 'title' | 'destinations'>
+    | Pick<UpcomingTour, 'slug' | 'title'>,
+  locale: AppLocale,
+): string {
+  const title = getTourTitle(tour, locale);
+  const rawDestinations =
+    'destinations' in tour ? tour.destinations : undefined;
+  const highlights = getDisplayDestinations(rawDestinations, title)
+    .slice(0, 2)
+    .join(', ');
+
+  if (locale === 'kn') {
+    return highlights
+      ? `${title} – ${highlights} ಪ್ರವಾಸ ಪ್ಯಾಕೇಜ್`
+      : `${title} – ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ ಪ್ರವಾಸ ಪ್ಯಾಕೇಜ್`;
+  }
+
+  return highlights
+    ? `${title} covering ${highlights}`
+    : `${title} tour package`;
+}

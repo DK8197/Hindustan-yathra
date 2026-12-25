@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
+import { Suspense, type CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { getCdnImageUrl } from '@/lib/image-cdn';
 import { getAllToursPaginated } from '@/lib/tours-repository';
@@ -54,6 +54,8 @@ export default async function DestinationsPage({
   const pageUrl = getCanonicalUrl(locale, '/destinations');
   const homeUrl = getCanonicalUrl(locale, '/');
 
+  const activeTours = tours.filter((tour) => tour.active !== false);
+
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -66,8 +68,8 @@ export default async function DestinationsPage({
     publisher: { '@id': ORGANIZATION_ID },
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: tours.length,
-      itemListElement: tours.slice(0, 50).map((tour, index) => ({
+      numberOfItems: activeTours.length,
+      itemListElement: activeTours.map((tour, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         url: getCanonicalUrl(locale, {
@@ -130,7 +132,7 @@ export default async function DestinationsPage({
             <div className="flex shrink-0 flex-wrap gap-x-7 gap-y-3 sm:gap-x-9">
               <div className="border-l border-sky-900/20 pl-5 first:border-l-0 first:pl-0">
                 <div className="tabular-nums text-3xl font-semibold tracking-tight text-sky-950">
-                  {tours.length}
+                  {activeTours.length}
                 </div>
                 <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-sky-900/70">
                   {t('stats.tours')}
@@ -139,7 +141,7 @@ export default async function DestinationsPage({
 
               <div className="border-l border-sky-900/20 pl-5">
                 <div className="tabular-nums text-3xl font-semibold tracking-tight text-sky-950">
-                  {new Set(tours.flatMap((tour) => tour.destinations || [])).size}
+                  {new Set(activeTours.flatMap((tour) => tour.destinations || [])).size}
                 </div>
                 <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-sky-900/70">
                   {t('stats.destinations')}
@@ -151,13 +153,15 @@ export default async function DestinationsPage({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <DestinationsExplorer
-          tours={tours}
-          locale={locale}
-          initialQuery={q || ''}
-          loadFailed={loadFailed}
-          customSection={<CustomTourSection />}
-        />
+        <Suspense fallback={null}>
+          <DestinationsExplorer
+            tours={activeTours}
+            locale={locale}
+            initialQuery={q || ''}
+            loadFailed={loadFailed}
+            customSection={<CustomTourSection />}
+          />
+        </Suspense>
       </div>
     </div>
   );

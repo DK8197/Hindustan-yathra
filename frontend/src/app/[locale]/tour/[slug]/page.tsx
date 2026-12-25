@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { lookupTourBySlug, getAllTourSlugs } from '@/lib/tours-repository';
+import { lookupTourBySlug, getAllTourSlugs, getRelatedTours } from '@/lib/tours-repository';
 import type { Tour } from '@/types/tour';
 import { normalizeImageUrl } from '@/lib/image-cdn';
+import {
+  buildTourImageAlt,
+  getTourSummary,
+  getTourTitle,
+  hasKannadaTranslation,
+} from '@/lib/tour-seo';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import {
@@ -19,6 +25,7 @@ import { TourReviews } from '@/components/sections/TourReviews';
 import { TourGallery } from '@/components/sections/TourGallery';
 import { TourBookingCard } from '@/components/sections/TourBookingCard';
 import { TourInclusionsExclusions } from '@/components/sections/TourInclusionsExclusions';
+import { RelatedTours } from '@/components/sections/RelatedTours';
 
 type Params = { locale: 'en' | 'kn'; slug: string };
 
@@ -99,31 +106,44 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
   const { tour } = result;
   const href = { pathname: '/tour/[slug]', params: { slug } } as const;
-  const canonicalUrl = getCanonicalUrl(locale, href);
+  const hasKn = hasKannadaTranslation(tour);
+  const effectiveLocale = locale === 'kn' && !hasKn ? 'en' : locale;
+  const canonicalUrl = getCanonicalUrl(effectiveLocale, href);
   const ogImageUrl = resolveHeroImageUrl(tour) || normalizeImageUrl(tour.seo?.ogImage || '') || DEFAULT_OG_IMAGE_URL;
 
-  const rawTitle = tour.seo?.title?.[locale] || tour.title?.[locale] || '';
-  const rawDescription = tour.seo?.description?.[locale] || tour.summary?.[locale] || '';
+  const rawTitle = tour.seo?.title?.[effectiveLocale] || getTourTitle(tour, effectiveLocale);
+  const rawDescription = tour.seo?.description?.[effectiveLocale] || getTourSummary(tour, effectiveLocale);
   const hasBrandSuffix = /hindustan\s*yath?ra|ಹಿಂದೂಸ್ತಾನ್\s*ಯಾತ್ರಾ/i.test(rawTitle);
   const ogTitle = hasBrandSuffix ? rawTitle : `${rawTitle} | Hindustan Yatra`;
+
+  const alternates = hasKn
+    ? buildAlternates(locale, href)
+    : {
+        canonical: canonicalUrl,
+        languages: {
+          en: getCanonicalUrl('en', href),
+          'x-default': getCanonicalUrl('en', href),
+        },
+      };
 
   return {
     title: hasBrandSuffix ? { absolute: rawTitle } : rawTitle,
     description: rawDescription,
-    alternates: buildAlternates(locale, href),
+    alternates,
+    ...(locale === 'kn' && !hasKn ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: ogTitle,
       description: rawDescription,
       url: canonicalUrl,
       siteName: 'Hindustan Yatra',
-      locale: locale === 'kn' ? 'kn_IN' : 'en_IN',
+      locale: effectiveLocale === 'kn' ? 'kn_IN' : 'en_IN',
       type: 'website',
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: tour.title?.[locale] || 'Hindustan Yatra tour package',
+          alt: buildTourImageAlt(tour, effectiveLocale),
         },
       ],
     },
@@ -178,14 +198,15 @@ export default async function TourDetailPage({
   }
 
   const { tour } = result;
+  const relatedTours = await getRelatedTours(slug, tour);
 
   const hasPrice = typeof tour.priceFrom === 'number' && Number.isFinite(tour.priceFrom) && tour.priceFrom > 0;
   const heroImageUrl = resolveHeroImageUrl(tour);
   const pageUrl = getCanonicalUrl(locale, { pathname: '/tour/[slug]', params: { slug } });
   const homeUrl = getCanonicalUrl(locale, '/');
   const destinationsUrl = getCanonicalUrl(locale, '/destinations');
-  const tourTitle = tour.title?.[locale] || tour.title?.en || slug;
-  const tourSummary = tour.summary?.[locale] || tour.summary?.en || '';
+  const tourTitle = getTourTitle(tour, locale);
+  const tourSummary = getTourSummary(tour, locale);
 
   const validReviews = Array.isArray(tour.reviews)
     ? tour.reviews.filter((r) => typeof r.rating === 'number' && r.rating > 0)
@@ -287,7 +308,7 @@ export default async function TourDetailPage({
   {heroImageUrl && (
     <Image
       src={heroImageUrl}
-      alt={tour.title?.[locale] || ''}
+      alt={buildTourImageAlt(tour, locale)}
       fill
       priority
       sizes="100vw"
@@ -317,11 +338,11 @@ export default async function TourDetailPage({
       </div>
 
       <h1 className="break-words font-display text-3xl font-bold leading-tight text-white [text-wrap:balance] sm:text-4xl md:text-6xl">
-        {tour.title[locale]}
+        {tourTitle}
       </h1>
 
       <p className="mt-3 max-w-3xl text-base font-bold leading-relaxed text-white sm:mt-4 sm:text-lg md:text-xl">
-        {tour.summary[locale]}
+        {tourSummary}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
@@ -439,7 +460,7 @@ export default async function TourDetailPage({
 
         {/* Sidebar */}
         <div className="order-first min-w-0 lg:order-last lg:col-span-1">
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:rounded-2xl">
             <TourBookingCard
               tour={tour}
               locale={locale}
@@ -447,6 +468,8 @@ export default async function TourDetailPage({
           </div>
         </div>
       </div>
+
+      <RelatedTours tours={relatedTours} locale={locale} />
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}>
         <a

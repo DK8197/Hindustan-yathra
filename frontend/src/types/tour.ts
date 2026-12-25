@@ -76,6 +76,7 @@ export interface UpcomingTour {
   title: { en?: string; kn?: string };
   summary?: { en?: string; kn?: string };
   heroImage?: string | null;
+  destinations?: string[];
   category?: string;
   durationDays?: number | null;
   durationNights?: number | null;

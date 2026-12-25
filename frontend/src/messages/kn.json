@@ -132,7 +132,9 @@
     "retry_search": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "view_more_tours": "ಇನ್ನಷ್ಟು ಪ್ರಯಾಣಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     "show_less_tours": "ಕಡಿಮೆ ಪ್ರಯಾಣಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
-    "search_results_count": "{count} ಹೊಂದುವ ಪ್ರಯಾಣಗಳು"
+    "search_results_count": "{count} ಹೊಂದುವ ಪ್ರಯಾಣಗಳು",
+    "related_tours": "ಸಂಬಂಧಿತ ಪ್ರವಾಸ ಪ್ಯಾಕೇಜ್‌ಗಳು",
+    "related_tours_subtitle": "ಇದೇ ರೀತಿಯ ತಾಣಗಳು ಮತ್ತು ವಿಶೇಷ ಪ್ರವಾಸಗಳನ್ನು ಅನ್ವೇಷಿಸಿ."
   },
   "tour": {
     "itinerary": "ಪ್ರಯಾಣ ಯೋಜನೆ",

@@ -421,3 +421,75 @@ export async function getAdminUpcomingTours(): Promise<UpcomingTour[]> {
     return [];
   }
 }
+
+export async function getRelatedTours(
+  slug: string,
+  currentTour?: Pick<Tour, 'category' | 'isDomestic' | 'destinations'>,
+  limit = 3,
+): Promise<Tour[]> {
+  const seen = new Set<string>([slug]);
+  const collected: Tour[] = [];
+
+  try {
+    const response = await fetch(
+      `${API_URL}/api/v1/tours/related/${encodeURIComponent(slug)}`,
+      {
+        headers: {
+          'X-App-Key': process.env.API_SECRET ?? '',
+        },
+        next: { revalidate: 86400, tags: ['tours'] },
+      },
+    );
+
+    if (response.ok) {
+      const data: unknown = await response.json();
+      if (Array.isArray(data)) {
+        for (const item of data as Tour[]) {
+          if (item?.slug && item.active !== false && !seen.has(item.slug)) {
+            seen.add(item.slug);
+            collected.push(item);
+          }
+        }
+      }
+    }
+  } catch {
+    // Fallback below will populate related tours when needed.
+  }
+
+  if (collected.length < limit) {
+    const { tours: allTours } = await getAllToursPaginated();
+    const currentDestSet = new Set(
+      (currentTour?.destinations || []).map((d) => d.toLowerCase().trim()),
+    );
+
+    const candidates = allTours
+      .filter((item) => item?.slug && item.active !== false && !seen.has(item.slug))
+      .map((item) => {
+        let score = 0;
+        if (currentTour?.category && item.category === currentTour.category) {
+          score += 10;
+        }
+        if (
+          typeof currentTour?.isDomestic === 'boolean' &&
+          item.isDomestic === currentTour.isDomestic
+        ) {
+          score += 5;
+        }
+        const sharedDestinations = (item.destinations || []).filter((d) =>
+          currentDestSet.has(d.toLowerCase().trim()),
+        ).length;
+        score += sharedDestinations * 3;
+        if (item.featured) score += 1;
+        return { item, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    for (const { item } of candidates) {
+      if (collected.length >= limit) break;
+      seen.add(item.slug);
+      collected.push(item);
+    }
+  }
+
+  return collected.slice(0, limit);
+}
