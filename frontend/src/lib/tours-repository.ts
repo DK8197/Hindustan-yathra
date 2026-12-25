@@ -245,7 +245,10 @@ export async function getPublicUpcomingTours(): Promise<UpcomingTour[]> {
       headers: {
         'X-App-Key': process.env.API_SECRET ?? '',
       },
-      next: { revalidate: 300 },
+      next: {
+        revalidate: 86400,
+        tags: ['tours', 'upcoming-tours'],
+      },
     });
 
     if (!response.ok) return [];

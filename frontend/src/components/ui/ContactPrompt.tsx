@@ -1,47 +1,124 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { LoaderCircle, Send, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { useAppStore } from '@/store/useAppStore';
+import { COOKIE_CONSENT_EVENT, hasAcceptedCookies } from '@/lib/cookie-consent';
 
-const PROMPT_DELAY_MS = 4000;
+const PROMPT_DELAY_MS = 5000;
+const SCROLL_IDLE_MS = 280;
 const DISMISS_KEY = 'hy-contact-prompt-done';
 
 type Status = 'idle' | 'submitting' | 'done' | 'error';
 
 const inputClass =
-  'w-full rounded-xl border border-slate-300 px-4 py-3 text-base text-slate-900 outline-none transition focus:border-saffron-600 focus:ring-2 focus:ring-saffron-200';
+  'w-full rounded-xl border border-slate-300 px-4 py-3 text-base text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 focus:border-saffron-600 focus:ring-2 focus:ring-saffron-200';
 
 export function ContactPrompt() {
   const t = useTranslations('contact');
   const user = useAppStore((state) => state.user);
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
+  const [consentReady, setConsentReady] = useState(false);
+
   const dialogRef = useRef<HTMLDivElement>(null);
+  const lastScrollAtRef = useRef(0);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const onContactPage = pathname === '/contact';
 
-  // Show once per browser session, 5 seconds after the visitor lands.
+  // Wait until the visitor accepts cookie guidelines before scheduling the prompt.
   useEffect(() => {
-    if (onContactPage) return;
-    if (sessionStorage.getItem(DISMISS_KEY)) return;
+    if (hasAcceptedCookies()) {
+      setConsentReady(true);
+      return;
+    }
 
-    const timer = window.setTimeout(() => setOpen(true), PROMPT_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [onContactPage]);
+    const onConsent = () => setConsentReady(true);
+    window.addEventListener(COOKIE_CONSENT_EVENT, onConsent);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, onConsent);
+  }, []);
 
-  function close() {
-    sessionStorage.setItem(DISMISS_KEY, '1');
-    setOpen(false);
-  }
+  // Track recent scrolling passively so we never pop open mid-scroll frame.
+  useEffect(() => {
+    const onScroll = () => {
+      lastScrollAtRef.current = performance.now();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const openSmoothly = useCallback(() => {
+    const attemptOpen = () => {
+      const msSinceScroll = performance.now() - lastScrollAtRef.current;
+      if (msSinceScroll < SCROLL_IDLE_MS) {
+        openTimerRef.current = window.setTimeout(
+          attemptOpen,
+          SCROLL_IDLE_MS - msSinceScroll + 16
+        );
+        return;
+      }
+
+      setMounted(true);
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = window.requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    };
+
+    attemptOpen();
+  }, []);
+
+  // Show once per browser session, 5 seconds after landing & cookie acceptance.
+  useEffect(() => {
+    if (!consentReady || onContactPage) return;
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY)) return;
+    } catch {
+      // Ignore sessionStorage errors.
+    }
+
+    openTimerRef.current = window.setTimeout(openSmoothly, PROMPT_DELAY_MS);
+    return () => {
+      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, [consentReady, onContactPage, openSmoothly]);
+
+  const close = useCallback(() => {
+    try {
+      sessionStorage.setItem(DISMISS_KEY, '1');
+    } catch {
+      // Ignore sessionStorage errors.
+    }
+    setVisible(false);
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    const delay = shouldReduceMotion ? 0 : 200;
+    closeTimerRef.current = window.setTimeout(() => setMounted(false), delay);
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
-    if (!open) return;
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
-    dialogRef.current?.querySelector<HTMLInputElement>('input')?.focus();
+  useEffect(() => {
+    if (!visible) return;
+
+    // Focus the dialog container with preventScroll so the viewport never jumps
+    // and mobile keyboards do not pop up unexpectedly.
+    dialogRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -49,7 +126,7 @@ export function ContactPrompt() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+  }, [visible, close]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,9 +141,13 @@ export function ContactPrompt() {
       });
 
       if (res.ok) {
-        sessionStorage.setItem(DISMISS_KEY, '1');
+        try {
+          sessionStorage.setItem(DISMISS_KEY, '1');
+        } catch {
+          // Ignore sessionStorage errors.
+        }
         setStatus('done');
-        window.setTimeout(() => setOpen(false), 2500);
+        window.setTimeout(close, 2500);
       } else {
         setStatus('error');
       }
@@ -75,22 +156,37 @@ export function ContactPrompt() {
     }
   }
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div
+      className={`fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-200 ease-out will-change-[opacity] ${
+        visible ? 'opacity-100' : 'pointer-events-none opacity-0'
+      }`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="contact-prompt-title"
-        className="motion-fade-in relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+        tabIndex={-1}
+        style={{ contain: 'layout style paint' }}
+        className={`relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-2xl outline-none transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-[transform,opacity] sm:p-7 ${
+          visible
+            ? 'translate-y-0 scale-100 opacity-100'
+            : shouldReduceMotion
+              ? 'opacity-0'
+              : 'translate-y-2.5 scale-[0.97] opacity-0'
+        }`}
       >
         <button
           type="button"
           onClick={close}
           aria-label={t('prompt_close')}
-          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition-[background-color,transform] duration-150 ease-out hover:bg-slate-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700"
         >
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
@@ -181,7 +277,7 @@ export function ContactPrompt() {
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-saffron-700 px-5 py-3 font-semibold text-white transition hover:bg-saffron-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-saffron-700 px-5 py-3 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-saffron-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'submitting' ? (
                 <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />

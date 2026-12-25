@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400;
 
 export async function GET() {
   try {
@@ -10,7 +10,10 @@ export async function GET() {
       headers: {
         'X-App-Key': process.env.API_SECRET ?? '',
       },
-      cache: 'no-store',
+      next: {
+        revalidate: 86400,
+        tags: ['tours', 'upcoming-tours'],
+      },
     });
 
     if (!response.ok) {
@@ -20,7 +23,7 @@ export async function GET() {
     const data: unknown = await response.json();
     return NextResponse.json(Array.isArray(data) ? data : [], {
       headers: {
-        'Cache-Control': 'no-store, max-age=0',
+        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
       },
     });
   } catch {

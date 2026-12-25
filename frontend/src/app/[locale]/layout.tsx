@@ -11,6 +11,7 @@ import { Navbar } from '@/components/ui/Navbar';
 import { Footer } from '@/components/ui/Footer';
 import { FloatingContact } from '@/components/floatintContact/FloatintContact';
 import { ContactPrompt } from '@/components/ui/ContactPrompt';
+import { CookieConsentGate } from '@/components/ui/CookieConsentGate';
 import { FloatingDestinations } from '@/components/floatingDestinations/floatintDestinations';
 
 export const dynamic = 'force-static';
@@ -122,6 +123,7 @@ export default async function LocaleLayout({
           {/* Bottom Right: WhatsApp / Call Floating Action */}
           <FloatingContact />
           <ContactPrompt />
+          <CookieConsentGate />
         </div>
       </QueryProvider>
     </NextIntlClientProvider>

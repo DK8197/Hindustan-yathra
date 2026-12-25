@@ -252,6 +252,18 @@ export const privacyPolicy: PolicyDocument = {
       ],
     },
     {
+      id: 'cookies-and-storage',
+      heading: 'Cookie use guidelines',
+      paragraphs: [
+        'Before continuing onto the Hindustan Yatra website, visitors are asked to review and accept our cookie use guidelines. We use a minimal set of cookies and browser storage strictly to keep the site reliable and convenient.',
+      ],
+      items: [
+        'Essential and security cookies: store your cookie consent confirmation, selected language (English or Kannada), and authenticated session tokens.',
+        'Browser storage preferences: remember tours you bookmark and prevent enquiry prompts from reappearing repeatedly during the same session.',
+        'No third-party advertising trackers: we do not sell your personal browsing activity or load third-party ad-network cookies.',
+      ],
+    },
+    {
       id: 'changes',
       heading: 'Changes to this policy',
       paragraphs: [

@@ -17,11 +17,12 @@ export async function POST(request: NextRequest) {
     }
 
     revalidateTag('tours');
+    revalidateTag('upcoming-tours');
 
     return NextResponse.json({
       success: true,
       revalidated: true,
-      tag: 'tours',
+      tags: ['tours', 'upcoming-tours'],
     });
   } catch (error) {
     console.error('Revalidation error:', error);

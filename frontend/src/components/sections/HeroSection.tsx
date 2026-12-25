@@ -14,8 +14,10 @@ import type { UpcomingTour } from '@/types/tour';
 
 const HERO_DESKTOP_IMAGE = getCdnImageUrl('images-confidential/hero-desktop.webp');
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
 async function fetchUpcomingTours(): Promise<UpcomingTour[]> {
-  const response = await fetch('/api/upcoming-tours', { cache: 'no-store' });
+  const response = await fetch('/api/upcoming-tours');
   if (!response.ok) return [];
   const data: unknown = await response.json();
   return Array.isArray(data) ? (data as UpcomingTour[]) : [];
@@ -23,7 +25,7 @@ async function fetchUpcomingTours(): Promise<UpcomingTour[]> {
 
 
 function HeroSectionComponent({
-  initialUpcomingTours = [],
+  initialUpcomingTours,
 }: {
   initialUpcomingTours?: UpcomingTour[];
 }) {
@@ -35,8 +37,12 @@ function HeroSectionComponent({
     queryKey: ['upcoming-tours'],
     queryFn: fetchUpcomingTours,
     initialData: initialUpcomingTours,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    enabled: initialUpcomingTours === undefined,
+    staleTime: ONE_DAY_MS,
+    gcTime: ONE_DAY_MS,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const destinationsPath = getPathname({

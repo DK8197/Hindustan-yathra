@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -59,7 +60,13 @@ export async function POST(request: NextRequest) {
       cache: 'no-store',
     });
 
-    return new NextResponse(await response.text(), {
+    const text = await response.text();
+    if (response.ok) {
+      revalidateTag('upcoming-tours');
+      revalidateTag('tours');
+    }
+
+    return new NextResponse(text, {
       status: response.status,
       headers: {
         'Content-Type':

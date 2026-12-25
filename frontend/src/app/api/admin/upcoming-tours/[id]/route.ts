@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -39,7 +40,13 @@ async function forwardUpdate(
       }
     );
 
-    return new NextResponse(await response.text(), {
+    const text = await response.text();
+    if (response.ok) {
+      revalidateTag('upcoming-tours');
+      revalidateTag('tours');
+    }
+
+    return new NextResponse(text, {
       status: response.status,
       headers: {
         'Content-Type':
@@ -93,7 +100,13 @@ export async function DELETE(
       }
     );
 
-    return new NextResponse(await response.text(), {
+    const text = await response.text();
+    if (response.ok) {
+      revalidateTag('upcoming-tours');
+      revalidateTag('tours');
+    }
+
+    return new NextResponse(text, {
       status: response.status,
       headers: {
         'Content-Type':

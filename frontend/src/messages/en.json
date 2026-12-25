@@ -277,6 +277,24 @@
       "tours": "Tours",
       "destinations": "Destinations"
     }
+  },
+  "cookies": {
+    "eyebrow": "Before you continue",
+    "title": "Cookie Use & Guidelines",
+    "intro": "Hindustan Yatra uses essential cookies and browser storage to deliver a smooth, secure, and bilingual travel planning experience. Please review and accept these guidelines to continue.",
+    "essential_title": "Essential & Security Cookies",
+    "essential_desc": "Maintains your language preference (English/Kannada), cookie consent choice, and secure login sessions.",
+    "preferences_title": "Saved Tours & Preferences",
+    "preferences_desc": "Stores your bookmarked journeys and prevents enquiry popups from repeating during your visit.",
+    "no_ads_title": "No Ad-Network Tracking",
+    "no_ads_desc": "We never sell your browsing activity or use third-party advertising trackers.",
+    "view_guidelines": "View full cookie guidelines",
+    "hide_guidelines": "Hide full cookie guidelines",
+    "guideline_1": "1. Consent & Duration: Accepting stores a consent cookie (`hy_cookie_consent`) for up to 12 months so you are not asked again on every visit.",
+    "guideline_2": "2. Local Storage Usage: Only non-sensitive UI state (such as saved tour slugs and session prompt dismissal) is kept in your browser.",
+    "guideline_3": "3. Managing Cookies: You may clear cookies or local storage at any time via your browser settings, which will prompt these guidelines again on your next visit.",
+    "read_policy": "Read Privacy & Cookie Policy",
+    "accept_cta": "Accept Guidelines & Continue",
+    "privacy_bar_text": "Review our Cookie Use Guidelines above and accept to continue exploring Hindustan Yatra."
   }
-  
 }
