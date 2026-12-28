@@ -1,23 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { getAllToursPaginated, getAllTours_details } from '@/lib/tours-repository';
+import { getPackageSitemapEntries, type PackageSitemapEntry } from '@/lib/tours-repository';
 import { getPathname, routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/seo';
-import { hasKannadaTranslation } from '@/lib/tour-seo';
-import type { Tour } from '@/types/tour';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { tours: paginatedTours } = await getAllToursPaginated();
-  const rawTours =
-    paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
-
-  const activeToursBySlug = new Map<string, Tour>();
-  for (const tour of rawTours) {
-    if (!tour || tour.active === false) continue;
-    const slug = typeof tour.slug === 'string' ? tour.slug.trim() : '';
+  const packageEntries = await getPackageSitemapEntries();
+  const activeToursBySlug = new Map<string, PackageSitemapEntry>();
+  for (const entry of packageEntries) {
+    if (!entry || entry.active === false) continue;
+    const slug = typeof entry.slug === 'string' ? entry.slug.trim() : '';
     if (!slug || activeToursBySlug.has(slug)) continue;
-    activeToursBySlug.set(slug, tour);
+    activeToursBySlug.set(slug, entry);
   }
 
   const entries: MetadataRoute.Sitemap = [];
@@ -50,23 +45,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  for (const [slug, tour] of activeToursBySlug) {
+  for (const [slug, entry] of activeToursBySlug) {
     const href = { pathname: '/tour/[slug]', params: { slug } } as const;
     const enUrl = `${SITE_URL}${getPathname({ locale: 'en', href })}`;
     const knUrl = `${SITE_URL}${getPathname({ locale: 'kn', href })}`;
-    const hasKn = hasKannadaTranslation(tour);
+    const hasKn = Boolean(entry.has_kn);
+    const parsedDate =
+      entry.updated_at && !Number.isNaN(Date.parse(entry.updated_at))
+        ? new Date(entry.updated_at)
+        : undefined;
     const languages = hasKn
       ? { en: enUrl, kn: knUrl, 'x-default': enUrl }
       : { en: enUrl, 'x-default': enUrl };
 
     entries.push({
       url: enUrl,
+      ...(parsedDate ? { lastModified: parsedDate } : {}),
       alternates: { languages },
     });
 
     if (hasKn) {
       entries.push({
         url: knUrl,
+        ...(parsedDate ? { lastModified: parsedDate } : {}),
         alternates: { languages },
       });
     }

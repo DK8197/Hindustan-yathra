@@ -27,8 +27,9 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: 'Claude-SearchBot', allow: '/', disallow: DISALLOWED_PATHS },
       { userAgent: 'Claude-User', allow: '/', disallow: DISALLOWED_PATHS },
       { userAgent: 'anthropic-ai', allow: '/', disallow: DISALLOWED_PATHS },
-      // Google AI and search
+      // Google, Bing & traditional search crawlers
       { userAgent: 'Googlebot', allow: '/', disallow: DISALLOWED_PATHS },
+      { userAgent: 'Bingbot', allow: '/', disallow: DISALLOWED_PATHS },
       { userAgent: 'Google-Extended', allow: '/', disallow: DISALLOWED_PATHS },
       // Other AI search and indexing crawlers
       { userAgent: 'PerplexityBot', allow: '/', disallow: DISALLOWED_PATHS },

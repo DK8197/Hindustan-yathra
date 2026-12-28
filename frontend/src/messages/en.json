@@ -27,6 +27,7 @@
   },
   "hero": {
     "headline": "..Travel with new experience",
+    "seo_h1": "Best Travel Agency & Tour Operator in Hubli (Hubballi)",
     "subheadline": "Recognised by Department of Tourism, Government of Karnataka",
     "cta_explore": "Explore Tours",
     "cta_customize": "Build My Trip",
@@ -208,7 +209,7 @@
     "submit": "Send Enquiry",
     "whatsapp": "Plan with us on WhatsApp",
     "office": "Our Office",
-    "address": "#123, 3rd Floor,Satellite complex, Koppikar Road \n Hubballi, Karnataka, India"
+    "address": "#123, 3rd Floor, Satellite Complex, Koppikar Road\nHubballi, Karnataka 580020, India"
   },
   "footer": {
     "about": "Hindustan Yatra is a trusted travel company based in Hubballi, Karnataka, offering pilgrimage, cultural, leisure, and customized tour packages across India and international destinations. We deliver safe, comfortable, and memorable travel experiences with premium accommodations, expert guidance, quality transportation, and personalized customer service.",
@@ -275,6 +276,11 @@
     "view_journey": "View journey",
     "view_more": "Show more tours",
     "show_less": "Show fewer tours",
+    "view_mode_label": "Tour layout view",
+    "view_grid": "Grid",
+    "view_list": "List",
+    "view_single": "Single",
+    "view_comfortable": "Large",
     "stats": {
       "tours": "Tours",
       "destinations": "Destinations"
@@ -298,5 +304,93 @@
     "read_policy": "Read Privacy & Cookie Policy",
     "accept_cta": "Accept Guidelines & Continue",
     "privacy_bar_text": "Review our Cookie Use Guidelines above and accept to continue exploring Hindustan Yatra."
+  },
+  "HomeFaq": {
+    "eyebrow": "HUBBALLI TRAVEL GUIDE & FAQ",
+    "title": "Frequently Asked Questions in Hubli (Hubballi)",
+    "subtitle": "Everything North Karnataka families, senior citizens, and corporate teams ask before booking pilgrimage, domestic, or international group tours.",
+    "cta": "Plan Your Journey at Our Hubballi Office",
+    "categories": {
+      "all": "All Questions",
+      "local_trust": "Local Trust",
+      "hubli_departures": "Hubli Departures",
+      "pilgrimage": "Pilgrimage Tours",
+      "international_visas": "International & Visas",
+      "pricing_booking": "Pricing & Booking"
+    },
+    "items": [
+      {
+        "id": "best-travel-agency-hubli",
+        "category": "local_trust",
+        "question": "Which is the best and most trusted travel agency in Hubli (Hubballi)?",
+        "answer": "Hindustan Yatra has served travellers from Hubli-Dharwad and North Karnataka since 2018 with a 4.9-star Google rating across 140+ verified reviews. As an ISO 9001:2015 certified, Karnataka Tourism recognized, and authorized IRCTC partner travel operator, we deliver transparent itineraries, vetted hotels, and personal trip coordination."
+      },
+      {
+        "id": "office-location-koppikar-road",
+        "category": "local_trust",
+        "question": "Where is Hindustan Yatra's office located in Hubballi, and can we visit in person?",
+        "answer": "Our office is centrally located at #123, 3rd Floor, Satellite Complex, Koppikar Road, Hubballi, Karnataka 580020, India. Families, senior citizens, and group coordinators are welcome for walk-in consultations to review brochures, day-wise itineraries, and pricing in person, or call +91 90600 85635 ahead of visiting."
+      },
+      {
+        "id": "certifications-irctc-recognition",
+        "category": "local_trust",
+        "question": "What certifications, government recognitions, and ticketing authorizations does Hindustan Yatra hold?",
+        "answer": "Hindustan Yatra is ISO 9001:2015 certified, officially recognized by the Department of Tourism, Government of Karnataka, and operates as an authorized IRCTC rail partner (IRCTC-AGT-6119). We also arrange domestic and international flight ticketing and travel documentation under one roof."
+      },
+      {
+        "id": "departures-hbx-ubl",
+        "category": "hubli_departures",
+        "question": "Do your group tours include travel from Hubli Airport (HBX) or SSS Hubballi Junction (UBL)?",
+        "answer": "Yes. Our Hubballi travel desk coordinates direct flight connections via Hubli Airport (HBX) and confirmed group train bookings from SSS Hubballi Junction (UBL), as well as connecting air departures via Bengaluru or Goa when international flight schedules require."
+      },
+      {
+        "id": "north-karnataka-pickups",
+        "category": "hubli_departures",
+        "question": "Can travellers from Dharwad, Belagavi, Haveri, Gadag, and Davangere join your group tours?",
+        "answer": "Yes. Travellers from Dharwad, Belagavi, Haveri, Gadag, and Davangere regularly join our fixed-departure group tours by boarding at Hubballi (UBL / HBX) or at coordinated pickup points along the route, with pre-shared departure timings and coordinator contacts."
+      },
+      {
+        "id": "senior-citizen-pilgrimage-care",
+        "category": "pilgrimage",
+        "question": "Can senior citizens comfortably join your Kashi, Chardham, Ayodhya, and Tirupati pilgrimage tours?",
+        "answer": "Yes. Our Kashi, Chardham, Ayodhya, and Tirupati pilgrimage tours are planned specifically with senior-friendly pacing, vetted hotels near key temples, South Indian meal arrangements, and dedicated tour managers assisting elderly travellers throughout the yatra."
+      },
+      {
+        "id": "pilgrimage-inclusions",
+        "category": "pilgrimage",
+        "question": "What is typically included in your fixed-departure domestic pilgrimage tour packages?",
+        "answer": "Depending on the itinerary, our domestic pilgrimage packages cover coordinated rail or flight travel from Hubballi, AC road transfers, hotel accommodation, planned sightseeing, daily meals as specified, and tour coordinator guidance—with every inclusion and exclusion shared clearly before booking."
+      },
+      {
+        "id": "international-group-tours",
+        "category": "international_visas",
+        "question": "Which international group tour packages does Hindustan Yatra offer from Hubli-Dharwad?",
+        "answer": "We organize curated international group tours and holidays to Dubai, Vietnam, Sri Lanka (Ramayana Trails), Thailand, Singapore, Malaysia, and Nepal. Each itinerary includes hotel stays, guided city tours, airport transfers, and pre-departure briefing from our Hubballi team."
+      },
+      {
+        "id": "visa-and-insurance-guidance",
+        "category": "international_visas",
+        "question": "Do you provide tourist visa assistance and travel insurance guidance in Hubli?",
+        "answer": "Yes. Our Koppikar Road desk provides step-by-step tourist visa documentation checklists, form guidance, itinerary confirmations, and travel insurance options for international destinations, noting that final visa approval always rests with the destination country's immigration authority."
+      },
+      {
+        "id": "custom-family-corporate-mice",
+        "category": "hubli_departures",
+        "question": "How do you plan customized family holidays and corporate MICE tours from Hubli?",
+        "answer": "Whether you need a private family trip to Kerala, Kashmir, Himachal, or Rajasthan around your preferred dates, or corporate MICE travel with bulk flights, conference hotels, and group transport for Hubli-Dharwad companies, we build a tailored itinerary and budget quote to match your group size."
+      },
+      {
+        "id": "child-pricing-group-discounts",
+        "category": "pricing_booking",
+        "question": "Are child pricing tiers and group discounts available for families or institutions?",
+        "answer": "Yes. Child pricing (with or without extra bed based on age and airline/hotel policy) and special group rates for large families, senior citizen associations, schools, and corporate teams are provided in your written quote before you pay."
+      },
+      {
+        "id": "booking-confirmation-gst-receipts",
+        "category": "pricing_booking",
+        "question": "How do I book and confirm seats with Hindustan Yatra, and do you issue GST receipts?",
+        "answer": "You can reserve seats after reviewing the finalized itinerary, inclusions, payment schedule, and cancellation policy via our Hubballi office or online enquiry form. We issue official booking confirmations and compliant GST invoices/receipts for both individual and corporate bookings."
+      }
+    ]
   }
 }

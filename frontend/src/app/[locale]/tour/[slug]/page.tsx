@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { MessageCircle, Phone } from 'lucide-react';
 import { lookupTourBySlug, getAllTourSlugs, getRelatedTours } from '@/lib/tours-repository';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { Tour } from '@/types/tour';
 import { normalizeImageUrl } from '@/lib/image-cdn';
 import {
@@ -287,20 +289,88 @@ export default async function TourDetailPage({
     { name: tourTitle, url: pageUrl },
   ]);
 
+  const validFaqs = Array.isArray(tour.faqs)
+    ? tour.faqs.filter((f) => f?.question?.trim() && f?.answer?.trim())
+    : [];
+
+  const faqSchema =
+    validFaqs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: validFaqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question.trim(),
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.answer.trim(),
+            },
+          })),
+        }
+      : null;
+
+  const productSchema =
+    hasPrice || averageRating !== null
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          '@id': `${pageUrl}#product`,
+          name: tourTitle,
+          description: tourSummary,
+          image: [heroImageUrl || DEFAULT_OG_IMAGE_URL],
+          category: tour.category,
+          brand: {
+            '@type': 'Brand',
+            name: 'Hindustan Yatra',
+          },
+          ...(hasPrice
+            ? {
+                offers: {
+                  '@type': 'Offer',
+                  priceCurrency: tour.currency ?? 'INR',
+                  price: tour.priceFrom,
+                  availability: 'https://schema.org/InStock',
+                  url: pageUrl,
+                },
+              }
+            : {}),
+          ...(averageRating !== null
+            ? {
+                aggregateRating: {
+                  '@type': 'AggregateRating',
+                  ratingValue: averageRating,
+                  reviewCount: validReviews.length,
+                  bestRating: 5,
+                  worstRating: 1,
+                },
+                review: validReviews.slice(0, 5).map((r) => ({
+                  '@type': 'Review',
+                  author: { '@type': 'Person', name: r.author },
+                  reviewRating: {
+                    '@type': 'Rating',
+                    ratingValue: Math.max(1, Math.min(5, r.rating)),
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                  reviewBody: r.comment,
+                  ...(r.date ? { datePublished: r.date } : {}),
+                })),
+              }
+            : {}),
+        }
+      : null;
+
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919060085635';
+  const whatsappMessage = encodeURIComponent(
+    tTour('whatsapp_tour_message', { tour: tourTitle }),
+  );
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(touristTripSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
+      <JsonLd data={touristTripSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      {productSchema && <JsonLd data={productSchema} />}
+      {faqSchema && <JsonLd data={faqSchema} />}
 
       
 {/* Hero */}
@@ -471,13 +541,36 @@ export default async function TourDetailPage({
 
       <RelatedTours tours={relatedTours} locale={locale} />
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}>
-        <a
-          href="#tour-enquiry"
-          className="mx-auto flex min-h-12 max-w-xl items-center justify-center rounded-full bg-saffron-600 px-5 py-3 text-center font-semibold text-white shadow-sm transition hover:bg-saffron-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700 focus-visible:ring-offset-2"
-        >
-          {tTour('ask_travel_expert')}
-        </a>
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2.5 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)] backdrop-blur-md lg:hidden"
+        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.625rem)' }}
+      >
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <a
+            href="tel:+919060085635"
+            className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-himalaya-200 bg-white px-4 py-2.5 text-sm font-semibold text-himalaya-900 transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 hover:bg-himalaya-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-700"
+          >
+            <Phone className="h-4 w-4 text-saffron-700" aria-hidden="true" />
+            <span>{tTour('call_us')}</span>
+          </a>
+
+          <a
+            href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+
+          <a
+            href="#tour-enquiry"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-saffron-700 px-3 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 hover:bg-saffron-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-700"
+          >
+            {tTour('ask_travel_expert')}
+          </a>
+        </div>
       </div>
     </>
   );

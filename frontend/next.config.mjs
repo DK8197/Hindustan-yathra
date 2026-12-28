@@ -92,6 +92,38 @@ const nextConfig = {
         destination: '/sitemap.xml',
         permanent: true,
       },
+      {
+        source: '/packages',
+        destination: '/en/destinations',
+        permanent: true,
+      },
+      {
+        source: '/packages/:slug',
+        destination: '/en/tour/:slug',
+        permanent: true,
+      },
+      {
+        source: '/tour/char_dham_yatra',
+        destination: '/en/tour/chardham-yatra-yamunotri-gangotri-kedarnath-badrinath-17-days-16-dmt',
+        permanent: true,
+      },
+      {
+        source: '/en/tour/char_dham_yatra',
+        destination: '/en/tour/chardham-yatra-yamunotri-gangotri-kedarnath-badrinath-17-days-16-dmt',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'hindustanyathra.com' }],
+        destination: 'https://www.hindustanyatra.com/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.hindustanyathra.com' }],
+        destination: 'https://www.hindustanyatra.com/:path*',
+        permanent: true,
+      },
     ];
   },
 

@@ -17,6 +17,10 @@ import {
   Landmark,
   ChevronLeft,
   ChevronRight,
+  Columns2,
+  LayoutGrid,
+  List,
+  Square,
   X,
 } from 'lucide-react';
 import { normalizeImageUrl } from '@/lib/image-cdn';
@@ -38,6 +42,36 @@ type Props = {
 
 type TourType = 'all' | 'domestic' | 'international' | 'custom';
 type Region = 'all' | 'north' | 'south' | 'east' | 'west';
+type ViewMode = 'grid' | 'list' | 'focus';
+
+function getExploreCardSpanClass(
+  index: number,
+  total: number,
+  mode: ViewMode,
+): string {
+  if (total <= 0) return '';
+
+  if (mode === 'list') {
+    return total % 2 === 1 && index === total - 1 ? 'lg:col-span-2' : '';
+  }
+
+  if (mode === 'focus') {
+    return total % 2 === 1 && index === total - 1 ? 'md:col-span-2' : '';
+  }
+
+  const mobileSpan = total % 2 === 1 && index === total - 1 ? 'col-span-2' : 'col-span-1';
+  const rem = total % 4;
+  let desktopSpan = 'xl:col-span-1';
+  if (rem === 1 && index === total - 1) {
+    desktopSpan = 'xl:col-span-4';
+  } else if (rem === 2 && index >= total - 2) {
+    desktopSpan = 'xl:col-span-2';
+  } else if (rem === 3 && index === total - 1) {
+    desktopSpan = 'xl:col-span-2';
+  }
+
+  return `${mobileSpan} ${desktopSpan}`;
+}
 
 const categoryIcons: Record<string, typeof Heart> = {
   honeymoon: Heart,
@@ -261,6 +295,7 @@ export default function DestinationsExplorer({
   const [tourType, setTourType] = useState<TourType>('all');
   const [region, setRegion] = useState<Region>('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const categoryRailRef = useRef<HTMLDivElement>(null);
 
@@ -621,7 +656,16 @@ export default function DestinationsExplorer({
       </section>
 
       {/* Featured tours */}
-      {featuredTours.length > 0 && (
+      {featuredTours.length > 0 && (() => {
+        const visibleFeatured = featuredTours.slice(0, 3);
+        const featuredDesktopCols =
+          visibleFeatured.length === 1
+            ? 'lg:grid-cols-1'
+            : visibleFeatured.length === 2
+              ? 'lg:grid-cols-2'
+              : 'lg:grid-cols-3';
+
+        return (
         <section>
           <div className="mb-8 flex items-center gap-3">
             <Star className="h-6 w-6 fill-amber-400 text-amber-400" />
@@ -630,66 +674,86 @@ export default function DestinationsExplorer({
             </h2>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {featuredTours.slice(0, 3).map((tour) => {
+          <div className={`grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 ${featuredDesktopCols}`}>
+            {visibleFeatured.map((tour, index) => {
               const image = normalizeImageUrl(tour.heroImage || '');
               const CategoryIcon =
                 categoryIcons[(tour.category || '').toLowerCase()] || Plane;
               const title = getTourTitle(tour, locale);
               const summary = getTourSummary(tour, locale);
               const linkLocale = getTourLinkLocale(tour, locale);
+              const isOddTrailing =
+                visibleFeatured.length % 2 === 1 &&
+                index === visibleFeatured.length - 1;
 
               return (
                 <article
                   key={tour.id}
-                  className="group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10 transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-2.5 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#8C3B2B]/35 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_14px_30px_-14px_rgba(30,41,59,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                    isOddTrailing ? 'col-span-2 lg:col-span-1' : ''
+                  }`}
                 >
-                  {image && (
-                    <Image
-                      src={image}
-                      alt={buildTourImageAlt(tour, locale)}
-                      fill
-                      loading="lazy"
-                      sizes="(max-width: 1023px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
+                  <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-inset after:ring-slate-900/10 sm:h-44 lg:h-48">
+                    {image && (
+                      <Image
+                        src={image}
+                        alt={buildTourImageAlt(tour, locale)}
+                        fill
+                        loading="lazy"
+                        sizes="(max-width: 1023px) 50vw, 33vw"
+                        className="h-full w-full object-cover object-center transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/35 to-transparent"
                     />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-                  <div className="absolute inset-x-5 top-5 flex items-start justify-between gap-2">
-                    <div className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-900">
-                      {t('featured_badge')}
+                    <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
+                      <span className="shrink-0 rounded-full bg-[#C89B3C] px-2.5 py-0.5 text-[10px] font-bold text-slate-950 shadow-sm sm:px-3 sm:py-1 sm:text-xs">
+                        {t('featured_badge')}
+                      </span>
+
+                      {tour.category && (
+                        <span className="ml-auto flex min-w-0 items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold capitalize text-[#1E293B] shadow-sm backdrop-blur-sm sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs">
+                          <CategoryIcon className="h-3 w-3 shrink-0 text-[#8C3B2B] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                          <span className="truncate">{getCategoryLabel(tour.category)}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 flex-col px-1 pt-2.5 pb-1 sm:px-1.5 sm:pt-3.5 sm:pb-1.5">
+                    <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums text-slate-500 sm:text-xs">
+                      <span>{tour.durationDays}D · {tour.durationNights}N</span>
+                      <span aria-hidden="true">•</span>
+                      <span className="truncate text-[#8C3B2B]">
+                        {tour.isDomestic ? t('filter_domestic') : t('filter_international')}
+                      </span>
                     </div>
 
-                    {tour.category && (
-                      <div className="ml-auto flex min-w-0 items-center gap-1.5 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold capitalize text-slate-900 shadow-sm">
-                        <CategoryIcon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{getCategoryLabel(tour.category)}</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="absolute bottom-0 w-full p-5 text-white sm:p-6">
-                    <h3 className="text-2xl font-bold">
+                    <h3 className="mt-1 line-clamp-2 font-display text-sm font-semibold leading-snug text-[#1E293B] transition-colors duration-150 group-hover:text-[#8C3B2B] sm:mt-1.5 sm:text-lg lg:text-xl">
                       <Link
                         href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
                         locale={linkLocale}
                         hrefLang={linkLocale}
-                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
                       >
                         {title}
                       </Link>
                     </h3>
+
                     {summary && (
-                      <p className="mt-3 line-clamp-2 text-white/90">{summary}</p>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                        {summary}
+                      </p>
                     )}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-black/40 border border-white/15 px-3 py-1 text-xs">
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 sm:pt-3">
+                      <span className="text-xs font-bold tabular-nums text-[#1E293B] sm:text-sm">
                         {renderPrice(tour.priceFrom)}
                       </span>
-                      <span className="rounded-full bg-black/40 border border-white/15 px-3 py-1 text-xs">
-                        {tour.durationDays}D / {tour.durationNights}N
-                      </span>
-                      <span className="rounded-full bg-black/40 border border-white/15 px-3 py-1 text-xs">
-                        {tour.isDomestic ? t('filter_domestic') : t('filter_international')}
+                      <span aria-hidden="true" className="text-[11px] font-semibold text-[#8C3B2B] sm:text-xs">
+                        {t('view_journey')} →
                       </span>
                     </div>
                   </div>
@@ -698,11 +762,12 @@ export default function DestinationsExplorer({
             })}
           </div>
         </section>
-      )}
+        );
+      })()}
 
       {/* All tours */}
       <section>
-        <div className="mb-8 flex items-center justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-himalaya-900 md:text-3xl">
               {t('explore_title')}
@@ -714,9 +779,62 @@ export default function DestinationsExplorer({
               })}
             </p>
           </div>
-          <div className="hidden items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600 md:flex">
-            <MapPin className="h-4 w-4" />
-            {t('curated_experiences')}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600 lg:flex">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {t('curated_experiences')}
+            </div>
+
+            <div
+              role="group"
+              aria-label={t('view_mode_label')}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white p-1 shadow-sm"
+            >
+              <button
+                type="button"
+                aria-pressed={viewMode === 'grid'}
+                onClick={() => setViewMode('grid')}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-700 sm:text-sm ${
+                  viewMode === 'grid'
+                    ? 'bg-himalaya-900 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-himalaya-900'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span>{t('view_grid')}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-700 sm:text-sm ${
+                  viewMode === 'list'
+                    ? 'bg-himalaya-900 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-himalaya-900'
+                }`}
+              >
+                <List className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span>{t('view_list')}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={viewMode === 'focus'}
+                onClick={() => setViewMode('focus')}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-himalaya-700 sm:text-sm ${
+                  viewMode === 'focus'
+                    ? 'bg-himalaya-900 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-himalaya-900'
+                }`}
+              >
+                <Square className="h-3.5 w-3.5 md:hidden" aria-hidden="true" />
+                <Columns2 className="hidden h-4 w-4 md:block" aria-hidden="true" />
+                <span className="md:hidden">{t('view_single')}</span>
+                <span className="hidden md:inline">{t('view_comfortable')}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -750,7 +868,15 @@ export default function DestinationsExplorer({
             )}
           </div>
         ) : (
-          <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+          <div
+            className={
+              viewMode === 'list'
+                ? 'grid min-w-0 grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-2'
+                : viewMode === 'focus'
+                  ? 'grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-6'
+                  : 'grid min-w-0 grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4'
+            }
+          >
             {displayedTours.map((tour, index) => {
               const image = normalizeImageUrl(tour.heroImage || '');
               const CategoryIcon =
@@ -758,68 +884,163 @@ export default function DestinationsExplorer({
               const title = getTourTitle(tour, locale);
               const summary = getTourSummary(tour, locale);
               const linkLocale = getTourLinkLocale(tour, locale);
+              const spanClass = getExploreCardSpanClass(
+                index,
+                displayedTours.length,
+                viewMode,
+              );
+
+              if (viewMode === 'list') {
+                return (
+                  <article
+                    key={tour.id}
+                    className={`group relative flex min-w-0 items-center gap-3.5 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#8C3B2B]/35 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-4 sm:p-3.5 ${spanClass}`}
+                  >
+                    <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100 isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-inset after:ring-slate-900/10 sm:h-32 sm:w-44">
+                      {image && (
+                        <Image
+                          src={image}
+                          alt={buildTourImageAlt(tour, locale)}
+                          fill
+                          loading={index < 4 ? undefined : 'lazy'}
+                          sizes="(max-width: 639px) 112px, 176px"
+                          className="h-full w-full object-cover object-center transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                        />
+                      )}
+                      {tour.featured && (
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-[#C89B3C] px-2 py-0.5 text-[9px] font-bold text-slate-950 shadow-sm sm:left-2 sm:top-2 sm:text-[10px]">
+                          ★ {t('featured_badge')}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {tour.category && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF3F7] px-2 py-0.5 text-[10px] font-semibold capitalize text-[#8C3B2B] sm:text-[11px]">
+                            <CategoryIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span>{getCategoryLabel(tour.category)}</span>
+                          </span>
+                        )}
+                        <span className="text-[11px] font-medium tabular-nums text-slate-500">
+                          {tour.durationDays}D · {tour.durationNights}N
+                        </span>
+                      </div>
+
+                      <h3 className="mt-1 line-clamp-2 font-display text-sm font-semibold leading-snug text-[#1E293B] transition-colors duration-150 group-hover:text-[#8C3B2B] sm:text-lg">
+                        <Link
+                          href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
+                          locale={linkLocale}
+                          hrefLang={linkLocale}
+                          className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
+                        >
+                          {title}
+                        </Link>
+                      </h3>
+
+                      {summary && (
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                          {summary}
+                        </p>
+                      )}
+
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                        <span className="text-xs font-bold tabular-nums text-[#1E293B] sm:text-sm">
+                          {renderPrice(tour.priceFrom)}
+                        </span>
+                        <span aria-hidden="true" className="text-[11px] font-semibold text-[#8C3B2B] sm:text-xs">
+                          {t('view_journey')} →
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              }
+
+              const isCompactMobileGrid = viewMode === 'grid';
 
               return (
                 <article
                   key={tour.id}
-                  className="group relative h-[min(26rem,calc(100svh-8rem))] min-h-[20rem] min-w-0 overflow-hidden rounded-[24px] border border-sky-400/25 bg-himalaya-800 shadow-[0_20px_45px_-30px_rgba(12,27,40,0.8)] ring-1 ring-sky-300/10 transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:shadow-[0_28px_56px_-32px_rgba(12,27,40,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:p-2.5 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#8C3B2B]/35 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_14px_30px_-14px_rgba(30,41,59,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${spanClass}`}
                 >
-                  {image && (
-                    <Image
-                      src={image}
-                      alt={buildTourImageAlt(tour, locale)}
-                      fill
-                      loading={index < 4 ? undefined : 'lazy'}
-                      sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 motion-reduce:group-hover:scale-100"
+                  <div
+                    className={`relative w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-inset after:ring-slate-900/10 ${
+                      isCompactMobileGrid
+                        ? 'h-32 sm:h-44 xl:h-44'
+                        : 'h-48 sm:h-56'
+                    }`}
+                  >
+                    {image && (
+                      <Image
+                        src={image}
+                        alt={buildTourImageAlt(tour, locale)}
+                        fill
+                        loading={index < 4 ? undefined : 'lazy'}
+                        sizes={
+                          isCompactMobileGrid
+                            ? '(max-width: 1279px) 50vw, 25vw'
+                            : '(max-width: 767px) 100vw, 50vw'
+                        }
+                        className="h-full w-full object-cover object-center transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-slate-950/35 to-transparent"
                     />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
 
-                  <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-                    {tour.featured && (
-                      <div className="shrink-0 rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900">
-                        ⭐ {t('featured_badge')}
-                      </div>
-                    )}
+                    <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
+                      {tour.featured && (
+                        <span className="shrink-0 rounded-full bg-[#C89B3C] px-2 py-0.5 text-[10px] font-bold text-slate-950 shadow-sm sm:px-2.5 sm:py-1 sm:text-[11px]">
+                          ★ {t('featured_badge')}
+                        </span>
+                      )}
 
-                    {tour.category && (
-                      <div className="ml-auto flex min-w-0 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold capitalize text-slate-900 shadow-sm">
-                        <CategoryIcon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{getCategoryLabel(tour.category)}</span>
-                      </div>
-                    )}
+                      {tour.category && (
+                        <span className="ml-auto flex min-w-0 items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold capitalize text-[#1E293B] shadow-sm backdrop-blur-sm sm:px-2.5 sm:py-1 sm:text-[11px]">
+                          <CategoryIcon className="h-3 w-3 shrink-0 text-[#8C3B2B]" aria-hidden="true" />
+                          <span className="truncate">{getCategoryLabel(tour.category)}</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="absolute bottom-0 w-full p-5 text-white">
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-black/40 border border-white/15 px-2 py-1 text-[11px]">
-                        {renderPrice(tour.priceFrom)}
-                      </span>
-                      <span className="rounded-full bg-black/40 border border-white/15 px-2 py-1 text-[11px]">
-                        {tour.durationDays}D / {tour.durationNights}N
-                      </span>
+                  <div className="flex min-w-0 flex-1 flex-col px-1 pt-2.5 pb-1 sm:px-1.5 sm:pt-3.5 sm:pb-1.5">
+                    <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums text-slate-500 sm:text-xs">
+                      <span>{tour.durationDays}D · {tour.durationNights}N</span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-xl font-bold leading-snug">
+                    <h3
+                      className={`mt-1 line-clamp-2 font-display font-semibold leading-snug text-[#1E293B] transition-colors duration-150 group-hover:text-[#8C3B2B] ${
+                        isCompactMobileGrid ? 'text-sm sm:text-base lg:text-lg' : 'text-lg sm:text-xl'
+                      }`}
+                    >
                       <Link
                         href={{ pathname: '/tour/[slug]', params: { slug: tour.slug } }}
                         locale={linkLocale}
                         hrefLang={linkLocale}
-                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400"
+                        className="rounded after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
                       >
                         {title}
                       </Link>
                     </h3>
 
                     {summary && (
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/85">
+                      <p
+                        className={`mt-1.5 line-clamp-2 leading-relaxed text-slate-600 ${
+                          isCompactMobileGrid ? 'text-xs sm:text-sm' : 'text-xs sm:text-sm'
+                        }`}
+                      >
                         {summary}
                       </p>
                     )}
 
-                    <div className="mt-3 flex justify-end">
-                      <span aria-hidden="true" className="text-sm font-medium">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 sm:pt-3">
+                      <span className="text-xs font-bold tabular-nums text-[#1E293B] sm:text-sm">
+                        {renderPrice(tour.priceFrom)}
+                      </span>
+                      <span aria-hidden="true" className="text-[11px] font-semibold text-[#8C3B2B] sm:text-xs">
                         {t('view_journey')} →
                       </span>
                     </div>

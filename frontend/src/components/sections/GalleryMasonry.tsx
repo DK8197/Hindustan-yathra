@@ -14,7 +14,7 @@ interface GalleryItem {
 const PAGE_SIZE = 12;
 const ALL_ITEMS: GalleryItem[] = Array.from({ length: 60 }).map((_, i) => ({
   url: `https://images.unsplash.com/photo-${1500000000000 + i}?q=80&w=800&auto=format&fit=crop`,
-  alt: `Hindustan Yathra travel moment ${i + 1}`,
+  alt: `Hindustan Yatra travel moment ${i + 1}`,
   height: ([280, 340, 400, 240] as const)[i % 4] ?? 280,
 }));
 

@@ -9,8 +9,9 @@ import {
 } from 'next/font/google';
 
 import './globals.css';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { IMAGE_CDN_BASE_URL } from '@/lib/image-cdn';
-import { DEFAULT_OG_IMAGE_PATH, SITE_URL } from '@/lib/seo';
+import { buildOrganizationJsonLd, DEFAULT_OG_IMAGE_PATH, SITE_URL } from '@/lib/seo';
 
 // Closest open-source matches to the brochure lettering: bold humanist sans + calligraphic script.
 const brochureHead = Cabin({
@@ -156,6 +157,7 @@ export default async function RootLayout({
           text-foreground
         "
       >
+        <JsonLd data={buildOrganizationJsonLd(locale === 'kn' ? 'kn' : 'en')} />
         {children}
       </body>
     </html>

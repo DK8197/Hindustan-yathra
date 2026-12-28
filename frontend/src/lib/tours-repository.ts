@@ -493,3 +493,60 @@ export async function getRelatedTours(
 
   return collected.slice(0, limit);
 }
+
+export interface PackageSitemapEntry {
+  slug: string;
+  updated_at?: string | null;
+  has_kn?: boolean;
+  active?: boolean;
+}
+
+export async function getPackageSitemapEntries(): Promise<PackageSitemapEntry[]> {
+  try {
+    const response = await fetch(
+      `${API_URL}/api/v1/packages/sitemap-slugs`,
+      {
+        headers: {
+          'X-App-Key': process.env.API_SECRET ?? '',
+        },
+        next: { revalidate: 3600, tags: ['tours'] },
+      },
+    );
+
+    if (response.ok) {
+      const data: unknown = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        return (data as PackageSitemapEntry[]).filter(
+          (item) =>
+            item &&
+            item.active !== false &&
+            typeof item.slug === 'string' &&
+            item.slug.trim().length > 0,
+        );
+      }
+    }
+  } catch {
+    // Fallback below keeps sitemap populated if /api/v1/packages/sitemap-slugs is unavailable.
+  }
+
+  const { tours: paginatedTours } = await getAllToursPaginated();
+  const rawTours =
+    paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
+
+  const seen = new Set<string>();
+  const entries: PackageSitemapEntry[] = [];
+  for (const tour of rawTours) {
+    if (!tour || tour.active === false) continue;
+    const slug = typeof tour.slug === 'string' ? tour.slug.trim() : '';
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    entries.push({
+      slug,
+      updated_at: null,
+      has_kn: Boolean(tour.title?.kn?.trim()),
+      active: true,
+    });
+  }
+
+  return entries;
+}

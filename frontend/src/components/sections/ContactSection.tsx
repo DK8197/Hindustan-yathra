@@ -172,7 +172,7 @@ export function ContactSection({
         <div className="flex flex-col gap-6">
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-              'Hi Hindustan Yathra, I would like to plan a trip.'
+              'Hi Hindustan Yatra, I would like to plan a trip.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"

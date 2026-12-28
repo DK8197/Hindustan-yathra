@@ -1,6 +1,8 @@
 import type { AppLocale } from '@/i18n/routing';
 import type { Tour, UpcomingTour } from '@/types/tour';
 
+export const TOUR_CARD_IMAGE_SIZES = '(max-width: 1023px) 50vw, 25vw';
+
 const ORIGIN_HUBS = new Set([
   'bengaluru',
   'bangalore',

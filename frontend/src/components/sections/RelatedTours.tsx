@@ -31,10 +31,31 @@ export async function RelatedTours({
         </p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {activeTours.map((tour, index) => (
-          <TourCard key={tour.slug} tour={tour} index={index} priority={false} />
-        ))}
+      <div
+        className={`grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 ${
+          activeTours.length === 1
+            ? 'lg:grid-cols-1'
+            : activeTours.length === 2
+              ? 'lg:grid-cols-2'
+              : 'lg:grid-cols-3'
+        }`}
+      >
+        {activeTours.map((tour, index) => {
+          const isOddTrailing =
+            activeTours.length % 2 === 1 && index === activeTours.length - 1;
+          return (
+            <div
+              key={tour.slug}
+              className={
+                isOddTrailing
+                  ? 'col-span-2 min-w-0 lg:col-span-1'
+                  : 'min-w-0'
+              }
+            >
+              <TourCard tour={tour} index={index} priority={false} />
+            </div>
+          );
+        })}
       </div>
     </section>
   );

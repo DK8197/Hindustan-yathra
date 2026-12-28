@@ -20,17 +20,106 @@ export const SOCIAL_SAME_AS = [
 export const BUSINESS_CONTACT = {
   name: 'Hindustan Yatra',
   slogan: 'Travel with New Experience',
+  foundingDate: '2018',
   email: 'info@hindustanyatra.com',
   phones: ['+919060085635', '+917676768086', '+918364850735'],
   streetAddress: '#123, 3rd Floor, Satellite Complex, Koppikar Road',
   city: 'Hubballi',
   region: 'Karnataka',
+  postalCode: '580020',
   country: 'IN',
+  priceRange: '₹₹',
+  rating: {
+    ratingValue: 4.9,
+    reviewCount: 140,
+  },
   geo: {
     latitude: 15.3496893,
     longitude: 75.1426416,
   },
 } as const;
+
+export function buildOrganizationJsonLd(locale: AppLocale = 'en') {
+  const description =
+    locale === 'kn'
+      ? '2018 ರಿಂದ ಹುಬ್ಬಳ್ಳಿಯ ಕೊಪ್ಪಿಕರ್ ರಸ್ತೆಯ ಸ್ಯಾಟಲೈಟ್ ಕಾಂಪ್ಲೆಕ್ಸ್‌ನಲ್ಲಿರುವ ISO ಪ್ರಮಾಣಿತ, ಕರ್ನಾಟಕ ಪ್ರವಾಸೋದ್ಯಮ ಮಾನ್ಯತೆ ಪಡೆದ ಹಾಗೂ ಅಧಿಕೃತ IRCTC ಪಾಲುದಾರ ಪ್ರವಾಸ ಸಂಸ್ಥೆ ಹಿಂದೂಸ್ತಾನ್ ಯಾತ್ರಾ.'
+      : 'Hindustan Yatra is an ISO 9001:2015 certified, Karnataka Tourism recognized, and authorized IRCTC partner travel agency at Koppikar Road, Hubballi (580020), operating domestic pilgrimage tours, international group departures, customized holidays, and flight & rail ticketing since 2018.';
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['TravelAgency', 'LocalBusiness'],
+    '@id': ORGANIZATION_ID,
+    name: BUSINESS_CONTACT.name,
+    alternateName: ['Hindustan Yatra Hubballi', 'Hindustan Yatra Hubli'],
+    slogan: BUSINESS_CONTACT.slogan,
+    foundingDate: BUSINESS_CONTACT.foundingDate,
+    url: SITE_URL,
+    logo: `${SITE_URL}/images/hindustan-yathra-logo.png`,
+    image: DEFAULT_OG_IMAGE_URL,
+    email: BUSINESS_CONTACT.email,
+    telephone: BUSINESS_CONTACT.phones[0],
+    priceRange: BUSINESS_CONTACT.priceRange,
+    description,
+    sameAs: [...SOCIAL_SAME_AS],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BUSINESS_CONTACT.streetAddress,
+      addressLocality: BUSINESS_CONTACT.city,
+      addressRegion: BUSINESS_CONTACT.region,
+      postalCode: BUSINESS_CONTACT.postalCode,
+      addressCountry: BUSINESS_CONTACT.country,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BUSINESS_CONTACT.geo.latitude,
+      longitude: BUSINESS_CONTACT.geo.longitude,
+    },
+    areaServed: [
+      { '@type': 'City', name: 'Hubballi' },
+      { '@type': 'City', name: 'Dharwad' },
+      { '@type': 'AdministrativeArea', name: 'Karnataka' },
+      { '@type': 'Country', name: 'India' },
+    ],
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: BUSINESS_CONTACT.rating.ratingValue,
+      bestRating: 5,
+      worstRating: 1,
+      reviewCount: BUSINESS_CONTACT.rating.reviewCount,
+    },
+    hasCredential: [
+      {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Quality Management Certification',
+        name: 'ISO 9001:2015 Certified Travel Agency',
+      },
+      {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Government Recognition',
+        name: 'Recognized by Department of Tourism, Government of Karnataka',
+      },
+      {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Authorized Rail Ticketing Partner',
+        name: 'Authorized IRCTC Partner (IRCTC-AGT-6119)',
+      },
+    ],
+    knowsAbout: [
+      'Domestic Pilgrimage Tours (Kashi, Chardham, Ayodhya)',
+      'International Group Tours (Dubai, Vietnam, Sri Lanka, Thailand)',
+      'Customized Holiday Packages from Hubli',
+      'Flight & IRCTC Train Ticketing',
+      'Corporate & Group Travel from Hubballi',
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: BUSINESS_CONTACT.phones[0],
+      email: BUSINESS_CONTACT.email,
+      contactType: 'customer service',
+      availableLanguage: ['English', 'Kannada'],
+    },
+  };
+}
 
 export type StaticRouteHref =
   | '/'

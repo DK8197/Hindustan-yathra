@@ -102,9 +102,8 @@ function HeroSectionComponent({
               max-lg:flex-col
             "
           >
-            {/* Headline */}
-            <h1
-              id="home-title"
+            {/* Script Brand Tagline (visual accent) */}
+            <p
               className={`
                 max-w-[26ch]
                 ${
@@ -120,15 +119,39 @@ function HeroSectionComponent({
               `}
             >
               {t('headline')}
+            </p>
+
+            {/* Primary Semantic Headline */}
+            <h1
+              id="home-title"
+              className={`
+                mt-1.5
+                max-w-[44ch]
+                font-display
+                font-bold
+                tracking-tight
+                text-himalaya-900
+                max-lg:self-center
+                max-lg:text-center
+                max-lg:animate-fly-in
+                max-lg:[animation-delay:40ms]
+                ${
+                  isKannada
+                    ? 'font-kannada text-base leading-snug sm:text-lg lg:text-xl'
+                    : 'text-base leading-snug sm:text-lg lg:text-[clamp(1rem,1.4vw,1.35rem)]'
+                }
+              `}
+            >
+              {t('seo_h1')}
             </h1>
 
             {/* Subheadline */}
             <p
               className={`
-                mt-3
+                mt-2
                 max-w-[48ch]
-                lg:mt-3
-                max-lg:mt-3
+                lg:mt-2
+                max-lg:mt-2
                 max-lg:self-center
                 max-lg:text-center
                 max-lg:animate-fly-in
@@ -136,7 +159,7 @@ function HeroSectionComponent({
                 ${
                   isKannada
                     ? 'font-kannada text-base leading-relaxed sm:text-lg'
-                    : 'text-base leading-relaxed max-lg:leading-snug sm:text-base md:text-lg lg:text-[clamp(0.85rem,min(1.15vw,calc((100svh-5rem-19.75vw)*0.05)),1.3rem)]'
+                    : 'text-sm leading-relaxed max-lg:leading-snug sm:text-base lg:text-[clamp(0.85rem,min(1.1vw,calc((100svh-5rem-19.75vw)*0.05)),1.15rem)]'
                 }
                 text-sky-950
               `}

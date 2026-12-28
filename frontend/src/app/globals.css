@@ -47,6 +47,22 @@ html {
   opacity: 1;
 }
 
+@keyframes stepArrowPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate3d(-2px, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.step-arrow-pulse {
+  animation: stepArrowPulse 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
 @starting-style {
   .motion-fade-in,
   .lightbox-enter {

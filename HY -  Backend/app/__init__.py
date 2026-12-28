@@ -145,6 +145,7 @@ def create_app(test_config=None):
     from app.blueprints.search import search_bp
     from app.blueprints.leads import lead_bp
     from app.blueprints.slug_details import details_bp
+    from app.blueprints.packages import packages_bp
     from app.blueprints.social_media import social_bp
     from app.blueprints.upcoming_tours import upcoming_tours_bp
     from app.blueprints_admin.admin_login import auth_admin_bp
@@ -159,6 +160,7 @@ def create_app(test_config=None):
     app.register_blueprint(bookings_bp, url_prefix="/api/v1/bookings")
     app.register_blueprint(lead_bp, url_prefix="/api/v1/leads")
     app.register_blueprint(details_bp, url_prefix="/api/v1/details")
+    app.register_blueprint(packages_bp, url_prefix="/api/v1/packages")
     app.register_blueprint(social_bp, url_prefix="/api/v1/social")
     app.register_blueprint(upcoming_tours_bp, url_prefix="/api/v1/upcoming-tours")
     app.register_blueprint(auth_admin_bp, url_prefix="/api/v1/adminauth")
