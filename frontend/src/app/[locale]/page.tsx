@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 
 import GoogleReviewSummary from '@/components/about/GoogleReviewSummary';
@@ -28,6 +28,9 @@ import {
   SITE_URL,
   WEBSITE_ID,
 } from '@/lib/seo';
+
+export const revalidate = 86400;
+export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
   params,
@@ -74,6 +77,7 @@ export default async function HomePage({
   params: Promise<{ locale: 'en' | 'kn' }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
 
   const [social, upcomingTours, messages] = await Promise.all([
     getSocialLinks(),

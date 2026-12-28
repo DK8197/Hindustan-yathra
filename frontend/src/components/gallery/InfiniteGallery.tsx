@@ -158,7 +158,7 @@ export function InfiniteGallery({ images }: Props) {
             type="button"
             onClick={() => setSelectedIndex(i)}
             aria-label={`Open gallery image ${i + 1} of ${total}`}
-            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-xl bg-orange-50 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:mb-4 sm:rounded-2xl"
+            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-xl bg-slate-200/70 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:mb-4 sm:rounded-2xl"
           >
             <Image
               src={url}

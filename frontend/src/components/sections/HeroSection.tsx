@@ -77,7 +77,7 @@ function HeroSectionComponent({
         "
       >
         {/* Same banner as desktop; on phones and tablets it is cropped and rounded like a native sheet header. */}
-        <div className="relative h-[clamp(6.5rem,16svh,8.5rem)] shrink-0 overflow-hidden max-lg:rounded-b-[1.75rem] md:h-[clamp(8rem,18svh,11rem)] lg:h-auto">
+        <div className="relative h-[clamp(6.5rem,16svh,8.5rem)] shrink-0 overflow-hidden bg-slate-200/70 max-lg:rounded-b-[1.75rem] md:h-[clamp(8rem,18svh,11rem)] lg:h-auto">
           <Image
             src={HERO_DESKTOP_IMAGE}
             alt="Hindustan Yatra founders and Karnataka heritage landmarks"
@@ -85,6 +85,8 @@ function HeroSectionComponent({
             height={429}
             sizes="100vw"
             priority
+            fetchPriority="high"
+            decoding="sync"
             className="block h-full w-full object-cover object-[50%_45%] lg:h-auto"
           />
         </div>

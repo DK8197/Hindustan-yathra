@@ -1,30 +1,25 @@
 'use client';
 
-import { useLocale } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/routing';
+import { useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { usePathname, useRouter } from '@/i18n/routing';
 
-const locales = [
-  { code: 'en', label: 'EN' },
-  { code: 'kn', label: 'ಕನ್ನಡ' },
-] as const;
-
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  variant = 'navbar',
+}: {
+  variant?: 'navbar' | 'footer';
+}) {
   const t = useTranslations('nav');
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
-// console.log({
-//   locale,
-//   pathname,
-//   params,
-//   href:
-//     typeof window !== 'undefined'
-//       ? window.location.pathname
-//       : 'server',
-// });
+
+  const locales = [
+    { code: 'en', label: variant === 'footer' ? 'English' : 'EN' },
+    { code: 'kn', label: 'ಕನ್ನಡ' },
+  ] as const;
+
   const switchLocale = (newLocale: 'en' | 'kn') => {
     if (newLocale === locale) return;
 
@@ -35,16 +30,24 @@ export function LanguageSwitcher() {
     router.replace(
       {
         pathname,
-        params: routeParams
+        params: routeParams,
       } as Parameters<typeof router.replace>[0],
       {
-        locale: newLocale
+        locale: newLocale,
       }
     );
   };
 
   return (
-    <div aria-label={t('language')} role="group"     className="flex items-center gap-1 rounded-full border border-sky-200/80 bg-white/60 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+    <div
+      aria-label={t('language')}
+      role="group"
+      className={`inline-flex items-center gap-1 rounded-full border p-1 ${
+        variant === 'footer'
+          ? 'border-black/10 bg-white/75 shadow-sm backdrop-blur-sm'
+          : 'border-sky-200/80 bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
+      }`}
+    >
       {locales.map(({ code, label }) => {
         const isActive = locale === code;
 
@@ -55,11 +58,13 @@ export function LanguageSwitcher() {
             disabled={isActive}
             aria-current={isActive ? 'page' : undefined}
             onClick={() => switchLocale(code)}
-                className={`rounded-full px-3 py-1 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] ${
+            className={`min-h-11 rounded-full px-3.5 py-1 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] disabled:pointer-events-none ${
               isActive
-                    ? 'min-h-11 cursor-default bg-white px-3 text-sky-900 shadow-sm'
-                    : 'min-h-11 px-3 text-slate-600 hover:bg-white/70 hover:text-sky-900'
-            } disabled:pointer-events-none`}
+                ? variant === 'footer'
+                  ? 'cursor-default bg-[#8C3B2B] text-white shadow-sm'
+                  : 'cursor-default bg-white text-sky-900 shadow-sm'
+                : 'text-slate-700 hover:bg-white/80 hover:text-himalaya-900'
+            }`}
           >
             {label}
           </button>

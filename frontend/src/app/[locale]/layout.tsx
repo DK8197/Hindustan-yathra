@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { routing } from '@/i18n/routing';
@@ -16,6 +16,7 @@ import { FloatingDestinations } from '@/components/floatingDestinations/floatint
 
 export const dynamic = 'force-static';
 export const revalidate = 86400;
+export const preferredRegion = 'bom1';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({
@@ -80,6 +81,8 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
+
+  setRequestLocale(locale);
 
   const tAccessibility = await getTranslations({
     locale,

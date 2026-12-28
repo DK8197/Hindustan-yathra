@@ -3,45 +3,27 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   'http://localhost:5000';
 
+import { fetchApi, DEFAULT_REVALIDATE_SECONDS } from '@/lib/api';
+
 export async function getSocialLinks() {
   try {
-    const response = await fetch(
-  `${API_URL}/api/v1/social/links`,
-  {
-    headers: {
-      "X-App-Key": process.env.API_SECRET!,
-    },
-    next: {
-      revalidate: 60 * 60 * 24 * 30, // 30 days
-    },
-  }
-);
+    const response = await fetchApi(`${API_URL}/api/v1/social/links`, {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: ['social', 'tours'],
+    });
 
     if (!response.ok) {
-      throw new Error(
-        `HTTP ${response.status}`
-      );
+      throw new Error(`HTTP ${response.status}`);
     }
 
-    const data =
-      await response.json();
-
-    // console.log(
-    //   'Social feed:',
-    //   data
-    // );
+    const data = await response.json();
 
     return {
-      youtube:
-        data.youtube ?? [],
-      instagram:
-        data.instagram ?? [],
+      youtube: data.youtube ?? [],
+      instagram: data.instagram ?? [],
     };
   } catch (error) {
-    console.error(
-      'getSocialLinks error:',
-      error
-    );
+    console.error('getSocialLinks error:', error);
 
     return {
       youtube: [],

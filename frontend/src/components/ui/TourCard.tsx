@@ -43,13 +43,14 @@ function TourCardBase({ tour, priority = false, eager = false }: TourCardProps) 
       data-ui
     >
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-inset after:ring-slate-900/10 sm:h-44 lg:h-48">
+        <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl bg-slate-200/70 isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-inset after:ring-slate-900/10 sm:h-44 lg:h-48">
           {heroImageUrl && (
             <Image
               src={heroImageUrl}
               alt={buildTourImageAlt(tour, locale)}
               fill
               priority={priority}
+              decoding={priority ? 'sync' : 'async'}
               loading={priority || eager ? 'eager' : 'lazy'}
               sizes={TOUR_CARD_IMAGE_SIZES}
               className="h-full w-full object-cover object-center transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"

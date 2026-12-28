@@ -615,15 +615,16 @@ function HeroAlbumComponent({
                       </div>
 
                       {/* Tour Hero Photo + Date & Promo Overlays */}
-                      <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-100">
+                      <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-200/70">
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={buildTourImageAlt(tour, locale)}
                             fill
                             sizes="(min-width: 1024px) 460px, 100vw"
-                            unoptimized
                             priority={!isMobile && index === 0}
+                            fetchPriority={!isMobile && index === 0 ? 'high' : undefined}
+                            decoding={!isMobile && index === 0 ? 'sync' : 'async'}
                             loading={!isMobile && index === 0 ? undefined : 'lazy'}
                             className="object-cover"
                           />
@@ -738,7 +739,7 @@ function HeroAlbumComponent({
                     transition: `transform 700ms ${EASE_OUT}, opacity 500ms ${EASE_OUT}`,
                   }}
                 >
-                  <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-slate-100">
+                  <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-slate-200/70">
                     <Image
                       src={slide.src}
                       alt={isActive ? slide.title : ''}
@@ -746,6 +747,7 @@ function HeroAlbumComponent({
                       sizes="(min-width: 1024px) 450px, 100vw"
                       onLoad={(event) => handleImageLoad(slide.src, event.currentTarget)}
                       priority={!isMobile && index === 0}
+                      decoding={!isMobile && index === 0 ? 'sync' : 'async'}
                       className="object-cover"
                     />
                   </div>

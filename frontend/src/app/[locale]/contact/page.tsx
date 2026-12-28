@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ContactSection } from '@/components/sections/ContactSection';
 import {
   buildBreadcrumbJsonLd,
@@ -10,6 +10,9 @@ import {
 } from '@/lib/seo';
 
 type Params = { locale: 'en' | 'kn' };
+
+export const revalidate = 86400;
+export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
   params,
@@ -29,12 +32,12 @@ export async function generateMetadata({
 
 export default async function ContactPage({
   params,
-  searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ destination?: string }>;
 }) {
-  const [{ locale }, { destination }] = await Promise.all([params, searchParams]);
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   const t = await getTranslations({ locale, namespace: 'sections' });
   const pageUrl = getCanonicalUrl(locale, '/contact');
   const homeUrl = getCanonicalUrl(locale, '/');
@@ -66,7 +69,7 @@ export default async function ContactPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ContactSection initialDestination={destination} headingLevel="h1" />
+      <ContactSection headingLevel="h1" />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { InfiniteGallery } from '@/components/gallery/InfiniteGallery';
 import { getAllGalleryImages } from '@/lib/r2-gallery';
 import {
@@ -14,12 +14,16 @@ type Params = {
   locale: 'en' | 'kn';
 };
 
+export const revalidate = 86400;
+export const preferredRegion = 'bom1';
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'sections' });
 
   return buildPageMetadata({
@@ -36,6 +40,7 @@ export default async function GalleryPage({
   params: Promise<Params>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'sections' });
 
   let images: string[] = [];

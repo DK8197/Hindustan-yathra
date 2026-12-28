@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense, type CSSProperties } from 'react';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getCdnImageUrl } from '@/lib/image-cdn';
 import { getAllToursPaginated } from '@/lib/tours-repository';
 import {
@@ -17,7 +17,8 @@ type Params = {
   locale: 'en' | 'kn';
 };
 
-export const revalidate = 3600;
+export const revalidate = 86400;
+export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
   params,
@@ -37,16 +38,14 @@ export async function generateMetadata({
 
 export default async function DestinationsPage({
   params,
-  searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ q?: string }>;
 }) {
-  const [{ locale }, { q }, { tours, loadFailed }] = await Promise.all([
+  const [{ locale }, { tours, loadFailed }] = await Promise.all([
     params,
-    searchParams,
     getAllToursPaginated(),
   ]);
+  setRequestLocale(locale);
 
   const [t, tSections] = await Promise.all([
     getTranslations({ locale, namespace: 'destinations' }),
@@ -159,7 +158,6 @@ export default async function DestinationsPage({
           <DestinationsExplorer
             tours={activeTours}
             locale={locale}
-            initialQuery={q || ''}
             loadFailed={loadFailed}
             customSection={<CustomTourSection />}
           />

@@ -1,84 +1,70 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
 import type { FAQItem } from '@/types/tour';
 
 export function TourFAQ({ faqs = [] }: { faqs?: FAQItem[] }) {
   const t = useTranslations('tour');
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const answerRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const answerContentRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  useLayoutEffect(() => {
-    answerRefs.current.forEach((answer, index) => {
-      if (!answer) return;
-      answer.style.height = openIndex === index
-        ? `${answer.scrollHeight}px`
-        : '0px';
-    });
-  }, [faqs, openIndex]);
-
-  useEffect(() => {
-    if (openIndex === null || typeof ResizeObserver === 'undefined') return;
-
-    const answer = answerRefs.current[openIndex];
-    const content = answerContentRefs.current[openIndex];
-    if (!answer || !content) return;
-
-    const observer = new ResizeObserver(() => {
-      answer.style.height = `${content.scrollHeight}px`;
-    });
-    observer.observe(content);
-
-    return () => observer.disconnect();
-  }, [faqs, openIndex]);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   if (!faqs.length) return null;
 
   return (
-    <section>
-      <h2 className="font-display text-2xl font-semibold text-himalaya-900">{t('faq')}</h2>
-      <div className="mt-6 divide-y rounded-2xl border">
+    <section id="faqs" aria-labelledby="faqs-heading" className="scroll-mt-36">
+      <h2
+        id="faqs-heading"
+        className="font-display text-2xl font-semibold text-himalaya-900 sm:text-3xl"
+      >
+        {t('faq')}
+      </h2>
+
+      <div className="mt-6 divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
         {faqs.map((faq, i) => {
+          const isOpen = openIndex === i;
           const answerId = `tour-faq-answer-${i}`;
+
           return (
-          <div key={i}>
-            <button
-              type="button"
-              onClick={() => setOpenIndex(openIndex === i ? null : i)}
-              className="flex w-full items-center justify-between px-5 py-4 text-left"
-              aria-expanded={openIndex === i}
-              aria-controls={answerId}
-            >
-              <span className="font-medium text-himalaya-900">{faq.question}</span>
-              <ChevronDown
-                size={18}
-                aria-hidden="true"
-                className={`shrink-0 transition-transform ${openIndex === i ? 'rotate-180' : ''}`}
-              />
-            </button>
-            <div
-              ref={(element) => {
-                answerRefs.current[i] = element;
-              }}
-              id={answerId}
-              aria-hidden={openIndex !== i}
-              data-open={openIndex === i}
-              className="faq-answer"
-            >
-              <div
-                ref={(element) => {
-                  answerContentRefs.current[i] = element;
-                }}
-                className="px-5 pb-4 text-sm leading-relaxed text-gray-600"
+            <div key={i}>
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? null : i)}
+                className="group flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-150 hover:bg-[#FAF8F5]/70 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8C3B2B]"
+                aria-expanded={isOpen}
+                aria-controls={answerId}
               >
-                {faq.answer}
+                <span className="font-semibold leading-snug text-himalaya-900">
+                  {faq.question}
+                </span>
+
+                <span
+                  aria-hidden="true"
+                  className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#FAF8F5] text-himalaya-900"
+                >
+                  <span className="h-0.5 w-3 rounded-full bg-current" />
+                  <span
+                    className={`absolute h-3 w-0.5 rounded-full bg-current transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                      isOpen ? 'rotate-90 scale-y-0' : 'rotate-0 scale-y-100'
+                    }`}
+                  />
+                </span>
+              </button>
+
+              <div
+                id={answerId}
+                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                  isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-5 pb-5 pt-0.5 text-sm leading-relaxed text-slate-600">
+                    {faq.answer}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        )})}
+          );
+        })}
       </div>
     </section>
   );

@@ -1,32 +1,13 @@
+import { cache } from 'react';
 import type { Tour, TourCategory, UpcomingTour } from '@/types/tour';
+import { API_URL, DEFAULT_REVALIDATE_SECONDS, fetchApi } from '@/lib/api';
 
-// Tour repository: connects directly to the backend API for all tour data.
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-const API_FETCH_TIMEOUT_MS = 8000;
-
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } },
-): Promise<Response> {
-  const signal =
-    typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
-      ? AbortSignal.timeout(API_FETCH_TIMEOUT_MS)
-      : undefined;
-  return fetch(url, { ...init, ...(signal ? { signal } : {}) });
-}
-
-
-export async function getAllTours(): Promise<Tour[]> {
+export const getAllTours = cache(async (): Promise<Tour[]> => {
   try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/tours`,
-      {
-        next: { revalidate: 3600 },
-        headers: {
-          'X-App-Key': process.env.API_SECRET ?? '',
-        },
-      }
-    );
+    const response = await fetchApi('/api/v1/tours', {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: ['tours'],
+    });
 
     if (!response.ok) return [];
     const data: unknown = await response.json();
@@ -34,8 +15,7 @@ export async function getAllTours(): Promise<Tour[]> {
   } catch {
     return [];
   }
-}
-
+});
 
 export interface AdminTourSummary {
   id: number;
@@ -63,21 +43,18 @@ export async function getAllToursAdmin(): Promise<{
       `${API_URL}/api/v1/admin/tours?page=${page}&limit=${limit}`,
       {
         headers: {
-          'X-App-Key': process.env.API_SECRET!,
+          'X-App-Key': process.env.API_SECRET ?? '',
         },
         cache: 'no-store',
       }
     );
 
     if (!response.ok) {
-      throw new Error(
-        `Failed to fetch admin tours: ${response.status}`
-      );
+      throw new Error(`Failed to fetch admin tours: ${response.status}`);
     }
 
     const data: unknown = await response.json();
 
-    // Support both paginated and array responses.
     if (Array.isArray(data)) {
       allTours.push(...(data as AdminTourSummary[]));
       break;
@@ -90,30 +67,27 @@ export async function getAllToursAdmin(): Promise<{
     };
 
     const items = Array.isArray(payload.items)
-      ? payload.items as AdminTourSummary[]
+      ? (payload.items as AdminTourSummary[])
       : [];
 
     if (items.length === 0) {
-      total = typeof payload.pagination?.total === 'number'
-        ? payload.pagination.total
-        : undefined;
+      total =
+        typeof payload.pagination?.total === 'number'
+          ? payload.pagination.total
+          : undefined;
       break;
     }
 
     allTours.push(...items);
-    total = typeof payload.pagination?.total === 'number'
-      ? payload.pagination.total
-      : undefined;
+    total =
+      typeof payload.pagination?.total === 'number'
+        ? payload.pagination.total
+        : undefined;
 
-    // Stop when all records reported by the API are fetched.
-    if (
-      typeof total === 'number' &&
-      allTours.length >= total
-    ) {
+    if (typeof total === 'number' && allTours.length >= total) {
       break;
     }
 
-    // If pagination metadata is missing, avoid looping forever.
     if (typeof total !== 'number') {
       break;
     }
@@ -129,26 +103,20 @@ export async function getAllToursAdmin(): Promise<{
   };
 }
 
-
 export async function getFeaturedTours(): Promise<Tour[]> {
   const result = await getFeaturedToursResult();
   return result.tours;
 }
 
-export async function getFeaturedToursResult(): Promise<{
+export const getFeaturedToursResult = cache(async (): Promise<{
   tours: Tour[];
   loadFailed: boolean;
-}> {
+}> => {
   try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/tours/featured`,
-      {
-        headers: {
-          'X-App-Key': process.env.API_SECRET ?? '',
-        },
-        next: { revalidate: 3600, tags: ['tours', 'featured-tours'] },
-      }
-    );
+    const response = await fetchApi('/api/v1/tours/featured', {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: ['tours', 'featured-tours'],
+    });
 
     if (!response.ok) {
       return { tours: [], loadFailed: true };
@@ -161,29 +129,27 @@ export async function getFeaturedToursResult(): Promise<{
   } catch {
     return { tours: [], loadFailed: true };
   }
-}
+});
 
-export async function getToursByCategory(
-  category: TourCategory
-): Promise<Tour[]> {
-  try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/tours/category/${encodeURIComponent(category)}`,
-      {
-        headers: {
-          'X-App-Key': process.env.API_SECRET ?? '',
-        },
-        next: { revalidate: 3600, tags: ['tours'] },
-      }
-    );
+export const getToursByCategory = cache(
+  async (category: TourCategory): Promise<Tour[]> => {
+    try {
+      const response = await fetchApi(
+        `/api/v1/tours/category/${encodeURIComponent(category)}`,
+        {
+          revalidate: DEFAULT_REVALIDATE_SECONDS,
+          tags: ['tours'],
+        }
+      );
 
-    if (!response.ok) return [];
-    const data: unknown = await response.json();
-    return Array.isArray(data) ? (data as Tour[]) : [];
-  } catch {
-    return [];
+      if (!response.ok) return [];
+      const data: unknown = await response.json();
+      return Array.isArray(data) ? (data as Tour[]) : [];
+    } catch {
+      return [];
+    }
   }
-}
+);
 
 export type TourLookupResult =
   | { status: 'found'; tour: Tour }
@@ -211,26 +177,21 @@ function parseTourPayload(input: unknown): Record<string, unknown> | null {
   return null;
 }
 
-export async function getAllToursPaginated(): Promise<{
+export const getAllToursPaginated = cache(async (): Promise<{
   tours: Tour[];
   loadFailed: boolean;
-}> {
+}> => {
   const limit = 100;
   let page = 1;
   const allTours: Tour[] = [];
 
   try {
     while (true) {
-      const response = await fetchWithTimeout(
-        `${API_URL}/api/v1/tours?page=${page}&limit=${limit}`,
+      const response = await fetchApi(
+        `/api/v1/tours?page=${page}&limit=${limit}`,
         {
-          next: {
-            revalidate: 3600,
-            tags: ['tours', 'featured-tours'],
-          },
-          headers: {
-            'X-App-Key': process.env.API_SECRET ?? '',
-          },
+          revalidate: DEFAULT_REVALIDATE_SECONDS,
+          tags: ['tours', 'featured-tours'],
         }
       );
 
@@ -260,79 +221,44 @@ export async function getAllToursPaginated(): Promise<{
       ? { tours: allTours, loadFailed: false }
       : { tours: [], loadFailed: true };
   }
-}
+});
 
-export async function getPublicUpcomingTours(): Promise<UpcomingTour[]> {
-  try {
-    const response = await fetchWithTimeout(`${API_URL}/api/v1/upcoming-tours`, {
-      headers: {
-        'X-App-Key': process.env.API_SECRET ?? '',
-      },
-      next: {
-        revalidate: 86400,
-        tags: ['tours', 'upcoming-tours'],
-      },
-    });
-
-    if (!response.ok) return [];
-    const data: unknown = await response.json();
-    return Array.isArray(data) ? (data as UpcomingTour[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export async function lookupTourBySlug(
-  slug: string
-): Promise<TourLookupResult> {
-  const headers = {
-    'X-App-Key': process.env.API_SECRET ?? '',
-  };
-
-  let primaryTour: Record<string, unknown> | null = null;
-  let sawNotFound = false;
-  let sawServerError = false;
-
-  // 1. Fetch tour by slug from /api/v1/tours/slug/<slug>
-  try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/tours/slug/${encodeURIComponent(slug)}`,
-      {
-        next: { revalidate: 3600, tags: ['tours'] },
-        headers,
-      }
-    );
-
-    if (response.ok) {
-      primaryTour = parseTourPayload(await response.json());
-    } else if (response.status === 404) {
-      sawNotFound = true;
-    } else {
-      sawServerError = true;
-    }
-  } catch {
-    sawServerError = true;
-  }
-
-  // 2. Fallback to /api/v1/details/<slug> if itinerary is missing or tour was not found
-  const hasItinerary =
-    primaryTour && Array.isArray(primaryTour.itinerary) && primaryTour.itinerary.length > 0;
-
-  if (!hasItinerary) {
+export const getPublicUpcomingTours = cache(
+  async (): Promise<UpcomingTour[]> => {
     try {
-      const response = await fetchWithTimeout(
-        `${API_URL}/api/v1/details/${encodeURIComponent(slug)}`,
+      const response = await fetchApi('/api/v1/upcoming-tours', {
+        revalidate: DEFAULT_REVALIDATE_SECONDS,
+        tags: ['tours', 'upcoming-tours'],
+      });
+
+      if (!response.ok) return [];
+      const data: unknown = await response.json();
+      return Array.isArray(data) ? (data as UpcomingTour[]) : [];
+    } catch {
+      return [];
+    }
+  }
+);
+
+export const lookupTourBySlug = cache(
+  async (slug: string): Promise<TourLookupResult> => {
+    const slugTag = `tour-${slug}`;
+    let primaryTour: Record<string, unknown> | null = null;
+    let sawNotFound = false;
+    let sawServerError = false;
+
+    // 1. Fetch tour by slug from /api/v1/tours/slug/<slug>
+    try {
+      const response = await fetchApi(
+        `/api/v1/tours/slug/${encodeURIComponent(slug)}`,
         {
-          next: { revalidate: 3600, tags: ['tours'] },
-          headers,
+          revalidate: DEFAULT_REVALIDATE_SECONDS,
+          tags: ['tours', slugTag],
         }
       );
 
       if (response.ok) {
-        const detailsData = parseTourPayload(await response.json());
-        if (detailsData) {
-          primaryTour = { ...(primaryTour || {}), ...detailsData };
-        }
+        primaryTour = parseTourPayload(await response.json());
       } else if (response.status === 404) {
         sawNotFound = true;
       } else {
@@ -341,82 +267,107 @@ export async function lookupTourBySlug(
     } catch {
       sawServerError = true;
     }
-  }
 
-  // 3. Fallback to /api/v1/details index list if still missing itinerary
-  const hasItineraryAfterDetails =
-    primaryTour && Array.isArray(primaryTour.itinerary) && primaryTour.itinerary.length > 0;
+    // 2. Fallback to /api/v1/details/<slug> if itinerary is missing or tour was not found
+    const hasItinerary =
+      primaryTour &&
+      Array.isArray(primaryTour.itinerary) &&
+      primaryTour.itinerary.length > 0;
 
-  if (!hasItineraryAfterDetails) {
-    try {
-      const response = await fetchWithTimeout(
-        `${API_URL}/api/v1/details`,
-        {
-          next: { revalidate: 3600, tags: ['tours'] },
-          headers,
-        }
-      );
-
-      if (response.ok) {
-        let listData: unknown = await response.json();
-        if (typeof listData === 'string') {
-          try {
-            listData = JSON.parse(listData);
-          } catch {
-            // ignore
+    if (!hasItinerary) {
+      try {
+        const response = await fetchApi(
+          `/api/v1/details/${encodeURIComponent(slug)}`,
+          {
+            revalidate: DEFAULT_REVALIDATE_SECONDS,
+            tags: ['tours', slugTag],
           }
-        }
-        if (Array.isArray(listData)) {
-          const matched = listData
-            .map(parseTourPayload)
-            .find((item) => item?.slug === slug);
+        );
 
-          if (matched) {
-            primaryTour = { ...(primaryTour || {}), ...matched };
-          } else if (!primaryTour) {
-            sawNotFound = true;
+        if (response.ok) {
+          const detailsData = parseTourPayload(await response.json());
+          if (detailsData) {
+            primaryTour = { ...(primaryTour || {}), ...detailsData };
           }
+        } else if (response.status === 404) {
+          sawNotFound = true;
+        } else {
+          sawServerError = true;
         }
-      } else {
+      } catch {
         sawServerError = true;
       }
-    } catch {
-      sawServerError = true;
     }
-  }
 
-  if (primaryTour && primaryTour.slug) {
-    return { status: 'found', tour: primaryTour as unknown as Tour };
-  }
+    // 3. Fallback to /api/v1/details index list if still missing itinerary
+    const hasItineraryAfterDetails =
+      primaryTour &&
+      Array.isArray(primaryTour.itinerary) &&
+      primaryTour.itinerary.length > 0;
 
-  if (!sawServerError && sawNotFound) {
-    return { status: 'not-found' };
-  }
+    if (!hasItineraryAfterDetails) {
+      try {
+        const response = await fetchApi('/api/v1/details', {
+          revalidate: DEFAULT_REVALIDATE_SECONDS,
+          tags: ['tours', slugTag],
+        });
 
-  return { status: 'unavailable' };
-}
+        if (response.ok) {
+          let listData: unknown = await response.json();
+          if (typeof listData === 'string') {
+            try {
+              listData = JSON.parse(listData);
+            } catch {
+              // ignore
+            }
+          }
+          if (Array.isArray(listData)) {
+            const matched = listData
+              .map(parseTourPayload)
+              .find((item) => item?.slug === slug);
 
-export async function getAllTours_details(): Promise<Tour[]> {
-  try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/details`,
-      {
-        headers: {
-          'X-App-Key': process.env.API_SECRET!,
-        },
-        next: { revalidate: 3600, tags: ['tours'] },
+            if (matched) {
+              primaryTour = { ...(primaryTour || {}), ...matched };
+            } else if (!primaryTour) {
+              sawNotFound = true;
+            }
+          }
+        } else {
+          sawServerError = true;
+        }
+      } catch {
+        sawServerError = true;
       }
-    );
+    }
+
+    if (primaryTour && primaryTour.slug) {
+      return { status: 'found', tour: primaryTour as unknown as Tour };
+    }
+
+    if (!sawServerError && sawNotFound) {
+      return { status: 'not-found' };
+    }
+
+    return { status: 'unavailable' };
+  }
+);
+
+export const getAllTours_details = cache(async (): Promise<Tour[]> => {
+  try {
+    const response = await fetchApi('/api/v1/details', {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: ['tours'],
+    });
 
     if (!response.ok) return [];
     const data: unknown = await response.json();
-    return Array.isArray(data) ? data as Tour[] : [];
+    return Array.isArray(data) ? (data as Tour[]) : [];
   } catch {
     return [];
   }
-}
+});
 
-export async function getAllTourSlugs(): Promise<string[]> {
+export const getAllTourSlugs = cache(async (): Promise<string[]> => {
   const { tours: paginatedTours } = await getAllToursPaginated();
   const sourceTours =
     paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
@@ -426,16 +377,19 @@ export async function getAllTourSlugs(): Promise<string[]> {
       sourceTours
         .filter((tour) => tour && tour.active !== false)
         .map((tour) => tour.slug)
-        .filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0)
+        .filter(
+          (slug): slug is string =>
+            typeof slug === 'string' && slug.trim().length > 0
+        )
     )
   );
-}
+});
 
 export async function getAdminUpcomingTours(): Promise<UpcomingTour[]> {
   try {
     const response = await fetch(`${API_URL}/api/v1/upcoming-tours/admin`, {
       headers: {
-        'X-App-Key': process.env.API_SECRET!,
+        'X-App-Key': process.env.API_SECRET ?? '',
       },
       cache: 'no-store',
     });
@@ -448,77 +402,79 @@ export async function getAdminUpcomingTours(): Promise<UpcomingTour[]> {
   }
 }
 
-export async function getRelatedTours(
-  slug: string,
-  currentTour?: Pick<Tour, 'category' | 'isDomestic' | 'destinations'>,
-  limit = 3,
-): Promise<Tour[]> {
-  const seen = new Set<string>([slug]);
-  const collected: Tour[] = [];
+export const getRelatedTours = cache(
+  async (
+    slug: string,
+    currentTour?: Pick<Tour, 'category' | 'isDomestic' | 'destinations'>,
+    limit = 3
+  ): Promise<Tour[]> => {
+    const seen = new Set<string>([slug]);
+    const collected: Tour[] = [];
 
-  try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/tours/related/${encodeURIComponent(slug)}`,
-      {
-        headers: {
-          'X-App-Key': process.env.API_SECRET ?? '',
-        },
-        next: { revalidate: 3600, tags: ['tours'] },
-      },
-    );
+    try {
+      const response = await fetchApi(
+        `/api/v1/tours/related/${encodeURIComponent(slug)}`,
+        {
+          revalidate: DEFAULT_REVALIDATE_SECONDS,
+          tags: ['tours', `tour-${slug}`],
+        }
+      );
 
-    if (response.ok) {
-      const data: unknown = await response.json();
-      if (Array.isArray(data)) {
-        for (const item of data as Tour[]) {
-          if (item?.slug && item.active !== false && !seen.has(item.slug)) {
-            seen.add(item.slug);
-            collected.push(item);
+      if (response.ok) {
+        const data: unknown = await response.json();
+        if (Array.isArray(data)) {
+          for (const item of data as Tour[]) {
+            if (item?.slug && item.active !== false && !seen.has(item.slug)) {
+              seen.add(item.slug);
+              collected.push(item);
+            }
           }
         }
       }
+    } catch {
+      // Fallback below populates related tours cleanly.
     }
-  } catch {
-    // Fallback below will populate related tours when needed.
-  }
 
-  if (collected.length < limit) {
-    const { tours: allTours } = await getAllToursPaginated();
-    const currentDestSet = new Set(
-      (currentTour?.destinations || []).map((d) => d.toLowerCase().trim()),
-    );
+    if (collected.length < limit) {
+      const { tours: allTours } = await getAllToursPaginated();
+      const currentDestSet = new Set(
+        (currentTour?.destinations || []).map((d) => d.toLowerCase().trim())
+      );
 
-    const candidates = allTours
-      .filter((item) => item?.slug && item.active !== false && !seen.has(item.slug))
-      .map((item) => {
-        let score = 0;
-        if (currentTour?.category && item.category === currentTour.category) {
-          score += 10;
-        }
-        if (
-          typeof currentTour?.isDomestic === 'boolean' &&
-          item.isDomestic === currentTour.isDomestic
-        ) {
-          score += 5;
-        }
-        const sharedDestinations = (item.destinations || []).filter((d) =>
-          currentDestSet.has(d.toLowerCase().trim()),
-        ).length;
-        score += sharedDestinations * 3;
-        if (item.featured) score += 1;
-        return { item, score };
-      })
-      .sort((a, b) => b.score - a.score);
+      const candidates = allTours
+        .filter(
+          (item) => item?.slug && item.active !== false && !seen.has(item.slug)
+        )
+        .map((item) => {
+          let score = 0;
+          if (currentTour?.category && item.category === currentTour.category) {
+            score += 10;
+          }
+          if (
+            typeof currentTour?.isDomestic === 'boolean' &&
+            item.isDomestic === currentTour.isDomestic
+          ) {
+            score += 5;
+          }
+          const sharedDestinations = (item.destinations || []).filter((d) =>
+            currentDestSet.has(d.toLowerCase().trim())
+          ).length;
+          score += sharedDestinations * 3;
+          if (item.featured) score += 1;
+          return { item, score };
+        })
+        .sort((a, b) => b.score - a.score);
 
-    for (const { item } of candidates) {
-      if (collected.length >= limit) break;
-      seen.add(item.slug);
-      collected.push(item);
+      for (const { item } of candidates) {
+        if (collected.length >= limit) break;
+        seen.add(item.slug);
+        collected.push(item);
+      }
     }
-  }
 
-  return collected.slice(0, limit);
-}
+    return collected.slice(0, limit);
+  }
+);
 
 export interface PackageSitemapEntry {
   slug: string;
@@ -527,52 +483,49 @@ export interface PackageSitemapEntry {
   active?: boolean;
 }
 
-export async function getPackageSitemapEntries(): Promise<PackageSitemapEntry[]> {
-  try {
-    const response = await fetchWithTimeout(
-      `${API_URL}/api/v1/packages/sitemap-slugs`,
-      {
-        headers: {
-          'X-App-Key': process.env.API_SECRET ?? '',
-        },
-        next: { revalidate: 3600, tags: ['tours'] },
-      },
-    );
+export const getPackageSitemapEntries = cache(
+  async (): Promise<PackageSitemapEntry[]> => {
+    try {
+      const response = await fetchApi('/api/v1/packages/sitemap-slugs', {
+        revalidate: DEFAULT_REVALIDATE_SECONDS,
+        tags: ['tours'],
+      });
 
-    if (response.ok) {
-      const data: unknown = await response.json();
-      if (Array.isArray(data) && data.length > 0) {
-        return (data as PackageSitemapEntry[]).filter(
-          (item) =>
-            item &&
-            item.active !== false &&
-            typeof item.slug === 'string' &&
-            item.slug.trim().length > 0,
-        );
+      if (response.ok) {
+        const data: unknown = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          return (data as PackageSitemapEntry[]).filter(
+            (item) =>
+              item &&
+              item.active !== false &&
+              typeof item.slug === 'string' &&
+              item.slug.trim().length > 0
+          );
+        }
       }
+    } catch {
+      // Fallback below keeps sitemap populated if /api/v1/packages/sitemap-slugs is unavailable.
     }
-  } catch {
-    // Fallback below keeps sitemap populated if /api/v1/packages/sitemap-slugs is unavailable.
+
+    const { tours: paginatedTours } = await getAllToursPaginated();
+    const rawTours =
+      paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
+
+    const seen = new Set<string>();
+    const entries: PackageSitemapEntry[] = [];
+    for (const tour of rawTours) {
+      if (!tour || tour.active === false) continue;
+      const slug = typeof tour.slug === 'string' ? tour.slug.trim() : '';
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      entries.push({
+        slug,
+        updated_at: null,
+        has_kn: Boolean(tour.title?.kn?.trim()),
+        active: true,
+      });
+    }
+
+    return entries;
   }
-
-  const { tours: paginatedTours } = await getAllToursPaginated();
-  const rawTours =
-    paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
-
-  const seen = new Set<string>();
-  const entries: PackageSitemapEntry[] = [];
-  for (const tour of rawTours) {
-    if (!tour || tour.active === false) continue;
-    const slug = typeof tour.slug === 'string' ? tour.slug.trim() : '';
-    if (!slug || seen.has(slug)) continue;
-    seen.add(slug);
-    entries.push({
-      slug,
-      updated_at: null,
-      has_kn: Boolean(tour.title?.kn?.trim()),
-      active: true,
-    });
-  }
-
-  return entries;
-}
+);

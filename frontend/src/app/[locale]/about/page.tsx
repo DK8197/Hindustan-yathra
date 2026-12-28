@@ -6,7 +6,7 @@ import { ContactSection } from '@/components/sections/ContactSection';
 import { WhyUs } from '@/components/sections/WhyUs';
 import GoogleReviewSummary from '@/components/about/GoogleReviewSummary';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -15,12 +15,16 @@ import {
   WEBSITE_ID,
 } from '@/lib/seo';
 
+export const revalidate = 86400;
+export const preferredRegion = 'bom1';
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: 'en' | 'kn' }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'about' });
 
   return buildPageMetadata({
@@ -38,6 +42,7 @@ export default async function AboutPage({
   params: Promise<{ locale: 'en' | 'kn' }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'about' });
   const tSections = await getTranslations({ locale, namespace: 'sections' });
   const pageUrl = getCanonicalUrl(locale, '/about');
