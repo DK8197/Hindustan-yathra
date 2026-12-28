@@ -1,10 +1,18 @@
 import json
+import re
 from flask import Blueprint, jsonify
 
 from app import limiter
 from app.models.tour import Tour
 
 packages_bp = Blueprint("packages", __name__)
+_BRAND_YATHRA_RE = re.compile(r"\bHindustan\s+Yathra\b", re.IGNORECASE)
+
+
+def _normalize_brand(value: str | None) -> str:
+    if not isinstance(value, str):
+        return ""
+    return _BRAND_YATHRA_RE.sub("Hindustan Yatra", value)
 
 
 def _normalize_tour_data(tour: Tour) -> dict:
@@ -78,13 +86,13 @@ def package_by_slug(slug: str):
     )
     destinations = data.get("destinations") if isinstance(data.get("destinations"), list) else []
 
-    title_en = (
+    title_en = _normalize_brand(
         title_map.get("en")
         or title_map.get("kn")
         or tour.slug
     )
-    meta_title = seo_titles.get("en") or title_en
-    meta_description = (
+    meta_title = _normalize_brand(seo_titles.get("en") or title_en)
+    meta_description = _normalize_brand(
         seo_descriptions.get("en")
         or summary_map.get("en")
         or summary_map.get("kn")

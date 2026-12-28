@@ -3,6 +3,10 @@ import type { Tour, UpcomingTour } from '@/types/tour';
 
 export const TOUR_CARD_IMAGE_SIZES = '(max-width: 1023px) 50vw, 25vw';
 
+export function normalizeBrandSpelling(value: string): string {
+  return value.replace(/\bHindustan\s+Yathra\b/gi, 'Hindustan Yatra');
+}
+
 const ORIGIN_HUBS = new Set([
   'bengaluru',
   'bangalore',
@@ -20,17 +24,19 @@ export function hasKannadaTranslation(
 }
 
 export function getTourTitle(tour: TitleCarrier, locale: AppLocale): string {
-  if (locale === 'kn') {
-    return tour.title?.kn?.trim() || tour.title?.en?.trim() || tour.slug;
-  }
-  return tour.title?.en?.trim() || tour.title?.kn?.trim() || tour.slug;
+  const raw =
+    locale === 'kn'
+      ? tour.title?.kn?.trim() || tour.title?.en?.trim() || tour.slug
+      : tour.title?.en?.trim() || tour.title?.kn?.trim() || tour.slug;
+  return normalizeBrandSpelling(raw);
 }
 
 export function getTourSummary(tour: SummaryCarrier, locale: AppLocale): string {
-  if (locale === 'kn') {
-    return tour.summary?.kn?.trim() || tour.summary?.en?.trim() || '';
-  }
-  return tour.summary?.en?.trim() || tour.summary?.kn?.trim() || '';
+  const raw =
+    locale === 'kn'
+      ? tour.summary?.kn?.trim() || tour.summary?.en?.trim() || ''
+      : tour.summary?.en?.trim() || tour.summary?.kn?.trim() || '';
+  return normalizeBrandSpelling(raw);
 }
 
 export function getTourLinkLocale(

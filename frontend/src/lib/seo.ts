@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { getPathname, type AppLocale } from '@/i18n/routing';
 
-export const SITE_URL = (
+const rawSiteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/['"]/g, '').trim() ||
   'https://www.hindustanyatra.com'
 ).replace(/\/+$/, '');
+
+export const SITE_URL = rawSiteUrl.replace(/^http:\/\//i, 'https://');
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;

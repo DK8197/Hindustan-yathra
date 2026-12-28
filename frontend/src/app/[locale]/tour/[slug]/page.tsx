@@ -11,9 +11,10 @@ import {
   getTourSummary,
   getTourTitle,
   hasKannadaTranslation,
+  normalizeBrandSpelling,
 } from '@/lib/tour-seo';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/routing';
+import { Link, routing } from '@/i18n/routing';
 import {
   buildAlternates,
   buildBreadcrumbJsonLd,
@@ -32,12 +33,13 @@ import { RelatedTours } from '@/components/sections/RelatedTours';
 type Params = { locale: 'en' | 'kn'; slug: string };
 
 export const dynamicParams = true;
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const slugs = await getAllTourSlugs();
-  // console.log(slugs)
-  return slugs.map((slug) => ({ slug }));
+  return routing.locales.flatMap((locale) =>
+    slugs.map((slug) => ({ locale, slug }))
+  );
 }
 
 function resolveHeroImageUrl(tour: Tour | Record<string, unknown>): string {
@@ -113,9 +115,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const canonicalUrl = getCanonicalUrl(effectiveLocale, href);
   const ogImageUrl = resolveHeroImageUrl(tour) || normalizeImageUrl(tour.seo?.ogImage || '') || DEFAULT_OG_IMAGE_URL;
 
-  const rawTitle = tour.seo?.title?.[effectiveLocale] || getTourTitle(tour, effectiveLocale);
-  const rawDescription = tour.seo?.description?.[effectiveLocale] || getTourSummary(tour, effectiveLocale);
-  const hasBrandSuffix = /hindustan\s*yath?ra|ಹಿಂದೂಸ್ತಾನ್\s*ಯಾತ್ರಾ/i.test(rawTitle);
+  const rawTitle = normalizeBrandSpelling(
+    tour.seo?.title?.[effectiveLocale] || getTourTitle(tour, effectiveLocale)
+  );
+  const rawDescription = normalizeBrandSpelling(
+    tour.seo?.description?.[effectiveLocale] || getTourSummary(tour, effectiveLocale)
+  );
+  const hasBrandSuffix = /hindustan\s*yatra|ಹಿಂದೂಸ್ತಾನ್\s*ಯಾತ್ರಾ/i.test(rawTitle);
   const ogTitle = hasBrandSuffix ? rawTitle : `${rawTitle} | Hindustan Yatra`;
 
   const alternates = hasKn

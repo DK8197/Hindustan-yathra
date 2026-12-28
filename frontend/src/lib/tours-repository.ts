@@ -2,20 +2,38 @@ import type { Tour, TourCategory, UpcomingTour } from '@/types/tour';
 
 // Tour repository: connects directly to the backend API for all tour data.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_FETCH_TIMEOUT_MS = 8000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } },
+): Promise<Response> {
+  const signal =
+    typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+      ? AbortSignal.timeout(API_FETCH_TIMEOUT_MS)
+      : undefined;
+  return fetch(url, { ...init, ...(signal ? { signal } : {}) });
+}
 
 
 export async function getAllTours(): Promise<Tour[]> {
-  const response = await fetch(
-    `${API_URL}/api/v1/tours`,
-    {
-      next: { revalidate: 3600 },
-      headers: {
-        'X-App-Key': process.env.API_SECRET!,
-      },
-    }
-  );
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/api/v1/tours`,
+      {
+        next: { revalidate: 3600 },
+        headers: {
+          'X-App-Key': process.env.API_SECRET ?? '',
+        },
+      }
+    );
 
-  return response.json();
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    return Array.isArray(data) ? (data as Tour[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 
@@ -122,13 +140,13 @@ export async function getFeaturedToursResult(): Promise<{
   loadFailed: boolean;
 }> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_URL}/api/v1/tours/featured`,
       {
         headers: {
-          'X-App-Key': process.env.API_SECRET!,
+          'X-App-Key': process.env.API_SECRET ?? '',
         },
-        next: { revalidate: 86400  },
+        next: { revalidate: 3600, tags: ['tours', 'featured-tours'] },
       }
     );
 
@@ -148,18 +166,23 @@ export async function getFeaturedToursResult(): Promise<{
 export async function getToursByCategory(
   category: TourCategory
 ): Promise<Tour[]> {
-
-  const response = await fetch(
-    `${API_URL}/api/v1/tours/category/${category}`,
-    {
-      headers: {
-          'X-App-Key': process.env.API_SECRET!,
+  try {
+    const response = await fetchWithTimeout(
+      `${API_URL}/api/v1/tours/category/${encodeURIComponent(category)}`,
+      {
+        headers: {
+          'X-App-Key': process.env.API_SECRET ?? '',
         },
-      next: { revalidate: 86400 }
-    }
-  );
+        next: { revalidate: 3600, tags: ['tours'] },
+      }
+    );
 
-  return response.json();
+    if (!response.ok) return [];
+    const data: unknown = await response.json();
+    return Array.isArray(data) ? (data as Tour[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 export type TourLookupResult =
@@ -198,7 +221,7 @@ export async function getAllToursPaginated(): Promise<{
 
   try {
     while (true) {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${API_URL}/api/v1/tours?page=${page}&limit=${limit}`,
         {
           next: {
@@ -241,7 +264,7 @@ export async function getAllToursPaginated(): Promise<{
 
 export async function getPublicUpcomingTours(): Promise<UpcomingTour[]> {
   try {
-    const response = await fetch(`${API_URL}/api/v1/upcoming-tours`, {
+    const response = await fetchWithTimeout(`${API_URL}/api/v1/upcoming-tours`, {
       headers: {
         'X-App-Key': process.env.API_SECRET ?? '',
       },
@@ -272,10 +295,10 @@ export async function lookupTourBySlug(
 
   // 1. Fetch tour by slug from /api/v1/tours/slug/<slug>
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_URL}/api/v1/tours/slug/${encodeURIComponent(slug)}`,
       {
-        next: { revalidate: 86400 },
+        next: { revalidate: 3600, tags: ['tours'] },
         headers,
       }
     );
@@ -297,10 +320,10 @@ export async function lookupTourBySlug(
 
   if (!hasItinerary) {
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${API_URL}/api/v1/details/${encodeURIComponent(slug)}`,
         {
-          next: { revalidate: 86400 },
+          next: { revalidate: 3600, tags: ['tours'] },
           headers,
         }
       );
@@ -326,10 +349,10 @@ export async function lookupTourBySlug(
 
   if (!hasItineraryAfterDetails) {
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${API_URL}/api/v1/details`,
         {
-          next: { revalidate: 86400 },
+          next: { revalidate: 3600, tags: ['tours'] },
           headers,
         }
       );
@@ -375,13 +398,13 @@ export async function lookupTourBySlug(
 
 export async function getAllTours_details(): Promise<Tour[]> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_URL}/api/v1/details`,
       {
         headers: {
           'X-App-Key': process.env.API_SECRET!,
         },
-        next: { revalidate: 86400  },
+        next: { revalidate: 3600, tags: ['tours'] },
       }
     );
 
@@ -394,11 +417,14 @@ export async function getAllTours_details(): Promise<Tour[]> {
 }
 
 export async function getAllTourSlugs(): Promise<string[]> {
-  const tours = await getAllTours_details();
+  const { tours: paginatedTours } = await getAllToursPaginated();
+  const sourceTours =
+    paginatedTours.length > 0 ? paginatedTours : await getAllTours_details();
 
   return Array.from(
     new Set(
-      tours
+      sourceTours
+        .filter((tour) => tour && tour.active !== false)
         .map((tour) => tour.slug)
         .filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0)
     )
@@ -431,13 +457,13 @@ export async function getRelatedTours(
   const collected: Tour[] = [];
 
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_URL}/api/v1/tours/related/${encodeURIComponent(slug)}`,
       {
         headers: {
           'X-App-Key': process.env.API_SECRET ?? '',
         },
-        next: { revalidate: 86400, tags: ['tours'] },
+        next: { revalidate: 3600, tags: ['tours'] },
       },
     );
 
@@ -503,7 +529,7 @@ export interface PackageSitemapEntry {
 
 export async function getPackageSitemapEntries(): Promise<PackageSitemapEntry[]> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_URL}/api/v1/packages/sitemap-slugs`,
       {
         headers: {
