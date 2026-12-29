@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getPathname, Link } from '@/i18n/routing';
 import { getCdnImageUrl } from '@/lib/image-cdn';
-import { DESKTOP_SLIDES, HeroAlbum, MOBILE_SLIDES } from '@/components/sections/HeroAlbum';
+import { DESKTOP_SLIDES, HeroAlbum } from '@/components/sections/HeroAlbum';
 import { useHeroScrollProgress } from '@/lib/hooks/useHeroScrollProgress';
 import type { UpcomingTour } from '@/types/tour';
 
@@ -92,8 +92,8 @@ function HeroSectionComponent({
         </div>
 
         <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:-translate-y-8 max-lg:flex max-lg:flex-col max-lg:items-stretch max-lg:justify-start items-center lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)] lg:gap-x-0 xl:gap-x-3">
-                  {/* Content */}
-          <div className="relative z-10 w-full px-5 py-5 max-lg:flex max-lg:pb-2 max-lg:pt-5 sm:px-7 sm:py-8 md:px-10 lg:px-12 lg:py-3 xl:px-16">
+          {/* Content */}
+          <div className="relative z-10 w-full min-w-0 px-5 py-4 max-lg:flex max-lg:pb-2 max-lg:pt-4 sm:px-7 sm:py-6 md:px-10 lg:px-10 lg:py-3 xl:px-14">
           <div
             className="
               mx-auto
@@ -107,15 +107,13 @@ function HeroSectionComponent({
             {/* Script Brand Tagline (visual accent) */}
             <p
               className={`
-                max-w-[26ch]
+                max-w-full
                 ${
                   isKannada
-                    ? 'font-kannada text-emerald-600 font-bold italic tracking-normal text-[clamp(2rem,4.8vw,3.9rem)] leading-[1.15] lg:whitespace-nowrap lg:text-[clamp(1.75rem,min(3.4vw,calc((100svh-5rem-19.75vw)*0.17)),4.5rem)] lg:leading-[1.1] max-lg:text-[clamp(2.25rem,6vw,3rem)] max-lg:leading-[1.15]'
-                    : 'font-[family-name:var(--font-brochure-script)] text-[clamp(2rem,4.8vw,3.9rem)] font-bold italic leading-[1.1] tracking-normal text-emerald-600 lg:whitespace-nowrap lg:text-[clamp(1.75rem,min(3.4vw,calc((100svh-5rem-19.75vw)*0.17)),4.5rem)] lg:leading-[1.05] max-lg:text-[clamp(2.25rem,6vw,3rem)] max-lg:leading-[1.1]'
+                    ? 'font-kannada text-emerald-600 font-bold italic tracking-normal text-[clamp(1.35rem,4.8vw,1.9rem)] leading-[1.3] lg:whitespace-nowrap lg:text-[clamp(1.45rem,2.1vw,2.15rem)] lg:leading-[1.25] max-lg:text-center'
+                    : 'font-[family-name:var(--font-brochure-script)] text-[clamp(1.6rem,5.5vw,2.2rem)] font-bold italic leading-[1.1] tracking-normal text-emerald-600 lg:whitespace-nowrap lg:text-[clamp(1.75rem,2.75vw,2.85rem)] lg:leading-[1.08] max-lg:text-center'
                 }
-                [text-wrap:balance]
                 max-lg:self-center
-                max-lg:text-center
                 max-lg:animate-fly-in
                 max-lg:[animation-delay:0ms]
               `}
@@ -123,14 +121,17 @@ function HeroSectionComponent({
               {t('headline')}
             </p>
 
-            {/* Primary Semantic Headline */}
+            {/* Primary Semantic Headline (compact single-line editorial bar) */}
             <h1
               id="home-title"
               className={`
                 mt-1.5
-                max-w-[44ch]
+                inline-flex
+                max-w-full
+                items-center
+                gap-2
                 font-display
-                font-bold
+                font-semibold
                 tracking-tight
                 text-himalaya-900
                 max-lg:self-center
@@ -139,12 +140,12 @@ function HeroSectionComponent({
                 max-lg:[animation-delay:40ms]
                 ${
                   isKannada
-                    ? 'font-kannada text-base leading-snug sm:text-lg lg:text-xl'
-                    : 'text-base leading-snug sm:text-lg lg:text-[clamp(1rem,1.4vw,1.35rem)]'
+                    ? 'font-kannada text-xs leading-snug sm:text-sm lg:whitespace-nowrap lg:text-[clamp(0.82rem,1.02vw,0.98rem)]'
+                    : 'text-xs leading-snug sm:text-sm lg:whitespace-nowrap lg:text-[clamp(0.85rem,1.05vw,1.02rem)]'
                 }
               `}
             >
-              {t('seo_h1')}
+              <span className="truncate">{t('seo_h1')}</span>
             </h1>
 
             {/* Subheadline */}
@@ -328,10 +329,8 @@ function HeroSectionComponent({
           </div>
           </div>
 
-          <HeroAlbum slides={DESKTOP_SLIDES} upcomingTours={upcomingTours} />
-
-          <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1 sm:px-7 md:px-10 md:pb-6 lg:hidden">
-            <HeroAlbum slides={MOBILE_SLIDES} upcomingTours={upcomingTours} display="mobile" />
+          <div className="w-full min-w-0 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1 sm:px-7 md:px-10 md:pb-6 lg:p-0">
+            <HeroAlbum slides={DESKTOP_SLIDES} upcomingTours={upcomingTours} />
           </div>
 
           {/* The globe sits beside the copy from md upward. */}

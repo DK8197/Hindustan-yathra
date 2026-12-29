@@ -1,8 +1,13 @@
 import { cache } from 'react';
 import type { Tour, TourCategory, UpcomingTour } from '@/types/tour';
 import { API_URL, DEFAULT_REVALIDATE_SECONDS, fetchApi } from '@/lib/api';
+import { buildSnapshot } from '@/lib/build-snapshot';
 
 export const getAllTours = cache(async (): Promise<Tour[]> => {
+  if (buildSnapshot.tours.length > 0) {
+    return buildSnapshot.tours;
+  }
+
   try {
     const response = await fetchApi('/api/v1/tours', {
       revalidate: DEFAULT_REVALIDATE_SECONDS,
@@ -112,6 +117,10 @@ export const getFeaturedToursResult = cache(async (): Promise<{
   tours: Tour[];
   loadFailed: boolean;
 }> => {
+  if (buildSnapshot.hasData && buildSnapshot.featuredTours.length > 0) {
+    return { tours: buildSnapshot.featuredTours, loadFailed: false };
+  }
+
   try {
     const response = await fetchApi('/api/v1/tours/featured', {
       revalidate: DEFAULT_REVALIDATE_SECONDS,
@@ -181,6 +190,10 @@ export const getAllToursPaginated = cache(async (): Promise<{
   tours: Tour[];
   loadFailed: boolean;
 }> => {
+  if (buildSnapshot.tours.length > 0) {
+    return { tours: buildSnapshot.tours, loadFailed: false };
+  }
+
   const limit = 100;
   let page = 1;
   const allTours: Tour[] = [];
@@ -225,6 +238,10 @@ export const getAllToursPaginated = cache(async (): Promise<{
 
 export const getPublicUpcomingTours = cache(
   async (): Promise<UpcomingTour[]> => {
+    if (buildSnapshot.hasData) {
+      return buildSnapshot.upcomingTours;
+    }
+
     try {
       const response = await fetchApi('/api/v1/upcoming-tours', {
         revalidate: DEFAULT_REVALIDATE_SECONDS,
@@ -242,6 +259,19 @@ export const getPublicUpcomingTours = cache(
 
 export const lookupTourBySlug = cache(
   async (slug: string): Promise<TourLookupResult> => {
+    if (buildSnapshot.hasData) {
+      const fromTours = buildSnapshot.tours.find((t) => t?.slug === slug);
+      const fromDetails = buildSnapshot.details.find((t) => t?.slug === slug);
+      const merged =
+        fromTours || fromDetails
+          ? parseTourPayload({ ...(fromTours || {}), ...(fromDetails || {}) })
+          : null;
+      if (merged && merged.slug) {
+        return { status: 'found', tour: merged as unknown as Tour };
+      }
+      return { status: 'not-found' };
+    }
+
     const slugTag = `tour-${slug}`;
     let primaryTour: Record<string, unknown> | null = null;
     let sawNotFound = false;
@@ -353,6 +383,10 @@ export const lookupTourBySlug = cache(
 );
 
 export const getAllTours_details = cache(async (): Promise<Tour[]> => {
+  if (buildSnapshot.details.length > 0) {
+    return buildSnapshot.details;
+  }
+
   try {
     const response = await fetchApi('/api/v1/details', {
       revalidate: DEFAULT_REVALIDATE_SECONDS,
@@ -411,28 +445,30 @@ export const getRelatedTours = cache(
     const seen = new Set<string>([slug]);
     const collected: Tour[] = [];
 
-    try {
-      const response = await fetchApi(
-        `/api/v1/tours/related/${encodeURIComponent(slug)}`,
-        {
-          revalidate: DEFAULT_REVALIDATE_SECONDS,
-          tags: ['tours', `tour-${slug}`],
-        }
-      );
+    if (!buildSnapshot.hasData) {
+      try {
+        const response = await fetchApi(
+          `/api/v1/tours/related/${encodeURIComponent(slug)}`,
+          {
+            revalidate: DEFAULT_REVALIDATE_SECONDS,
+            tags: ['tours', `tour-${slug}`],
+          }
+        );
 
-      if (response.ok) {
-        const data: unknown = await response.json();
-        if (Array.isArray(data)) {
-          for (const item of data as Tour[]) {
-            if (item?.slug && item.active !== false && !seen.has(item.slug)) {
-              seen.add(item.slug);
-              collected.push(item);
+        if (response.ok) {
+          const data: unknown = await response.json();
+          if (Array.isArray(data)) {
+            for (const item of data as Tour[]) {
+              if (item?.slug && item.active !== false && !seen.has(item.slug)) {
+                seen.add(item.slug);
+                collected.push(item);
+              }
             }
           }
         }
+      } catch {
+        // Fallback below populates related tours cleanly.
       }
-    } catch {
-      // Fallback below populates related tours cleanly.
     }
 
     if (collected.length < limit) {
@@ -485,6 +521,16 @@ export interface PackageSitemapEntry {
 
 export const getPackageSitemapEntries = cache(
   async (): Promise<PackageSitemapEntry[]> => {
+    if (buildSnapshot.sitemapEntries.length > 0) {
+      return buildSnapshot.sitemapEntries.filter(
+        (item) =>
+          item &&
+          item.active !== false &&
+          typeof item.slug === 'string' &&
+          item.slug.trim().length > 0
+      );
+    }
+
     try {
       const response = await fetchApi('/api/v1/packages/sitemap-slugs', {
         revalidate: DEFAULT_REVALIDATE_SECONDS,

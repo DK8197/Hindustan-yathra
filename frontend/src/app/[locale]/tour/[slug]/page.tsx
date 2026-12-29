@@ -33,6 +33,7 @@ import {
   DEFAULT_OG_IMAGE_URL,
   getCanonicalUrl,
   ORGANIZATION_ID,
+  SITE_URL,
 } from '@/lib/seo';
 import { TourItineraryTimeline } from '@/components/sections/TourItineraryTimeline';
 import { TourFAQ } from '@/components/sections/TourFAQ';
@@ -51,8 +52,9 @@ import { TourEnquiryModalLazy } from '@/components/ui/TourEnquiryModalLazy';
 
 type Params = { locale: 'en' | 'kn'; slug: string };
 
-export const dynamicParams = true;
-export const revalidate = 86400;
+export const dynamic = 'force-static';
+export const dynamicParams = false;
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export async function generateStaticParams() {
@@ -203,6 +205,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const result = await lookupTourBySlug(slug);
   if (result.status !== 'found') {
     if (result.status === 'unavailable') {
@@ -222,10 +225,13 @@ export async function generateMetadata({
   const hasKn = hasKannadaTranslation(tour);
   const effectiveLocale = locale === 'kn' && !hasKn ? 'en' : locale;
   const canonicalUrl = getCanonicalUrl(effectiveLocale, href);
-  const ogImageUrl =
+  const rawOgImage =
     resolveHeroImageUrl(tour) ||
     normalizeImageUrl(tour.seo?.ogImage || '') ||
     DEFAULT_OG_IMAGE_URL;
+  const ogImageUrl = rawOgImage.startsWith('/')
+    ? `${SITE_URL}${rawOgImage}`
+    : rawOgImage;
 
   const rawTitle = normalizeBrandSpelling(
     tour.seo?.title?.[effectiveLocale] || getTourTitle(tour, effectiveLocale)

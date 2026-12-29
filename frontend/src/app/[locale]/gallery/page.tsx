@@ -14,7 +14,8 @@ type Params = {
   locale: 'en' | 'kn';
 };
 
-export const revalidate = 86400;
+export const dynamic = 'force-static';
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export async function generateMetadata({

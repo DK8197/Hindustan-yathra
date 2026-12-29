@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import {
   memo,
-  type CSSProperties,
   useCallback,
   useEffect,
   useMemo,
@@ -409,18 +408,7 @@ function HeroAlbumComponent({
       role="region"
       aria-roledescription="carousel"
       aria-label="Upcoming tours and photo album"
-      className={
-        isMobile
-          ? 'relative z-10 flex w-full min-w-0 items-center justify-center pt-5 lg:hidden'
-          : 'relative z-10 hidden w-full min-w-0 items-center justify-center px-2 lg:mb-12 lg:flex'
-      }
-      style={
-        {
-          '--u': isMobile
-            ? 'clamp(7px, min(2.5vw, 2svh), 15px)'
-            : 'clamp(9px, min(1.45vw, calc((100svh - 6.5rem - 19.75vw) / 22)), 24px)',
-        } as CSSProperties
-      }
+      className="relative z-10 flex w-full min-w-0 items-center justify-center px-2 pt-5 [--u:clamp(7px,min(2.5vw,2svh),15px)] lg:mb-12 lg:pt-0 lg:[--u:clamp(9px,min(1.45vw,calc((100svh-6.5rem-19.75vw)/22)),24px)]"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setPaused(true)}
       onPointerLeave={(event) => event.pointerType === 'mouse' && setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -593,7 +581,7 @@ function HeroAlbumComponent({
                                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-300" />
                               </span>
                               <Flame className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
-                              <span className="truncate text-[11px] font-extrabold tracking-wide sm:text-xs">
+                              <span className="truncate text-[11px] font-bold tracking-wide sm:text-xs">
                                 {t('ongoing_flash_message')}
                               </span>
                             </>
@@ -640,7 +628,7 @@ function HeroAlbumComponent({
                         />
 
                         {tour.badge_note && (
-                          <span className="absolute right-2.5 top-2.5 z-10 max-w-[85%] truncate rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-slate-950 shadow-md sm:text-[11px]">
+                          <span className="absolute right-2.5 top-2.5 z-10 max-w-[85%] truncate rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-950 shadow-md sm:text-[11px]">
                             {tour.badge_note}
                           </span>
                         )}
@@ -741,7 +729,7 @@ function HeroAlbumComponent({
                 >
                   <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-slate-200/70">
                     <Image
-                      src={slide.src}
+                      src={normalizeImageUrl(slide.src)}
                       alt={isActive ? slide.title : ''}
                       fill
                       sizes="(min-width: 1024px) 450px, 100vw"

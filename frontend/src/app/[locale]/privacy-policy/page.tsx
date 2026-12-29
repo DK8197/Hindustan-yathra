@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PolicyPage } from '@/components/sections/PolicyPage';
 import { privacyPolicy } from '@/lib/policy-content';
 import {
@@ -13,12 +13,16 @@ import {
 type Params = { locale: 'en' | 'kn' };
 const href = '/privacy-policy' as const;
 
+export const dynamic = 'force-static';
+export const revalidate = false;
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   return buildPageMetadata({
     locale,
     href,
@@ -33,6 +37,7 @@ export default async function PrivacyPolicyPage({
   params: Promise<Params>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const tSections = await getTranslations({ locale, namespace: 'sections' });
   const pageUrl = getCanonicalUrl(locale, href);
   const homeUrl = getCanonicalUrl(locale, '/');

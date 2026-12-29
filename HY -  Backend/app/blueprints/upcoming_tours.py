@@ -2,9 +2,10 @@ from datetime import date, datetime, timedelta
 
 from flask import Blueprint, jsonify, request
 
-from app import db, limiter
+from app import cache, db, limiter
 from app.models.tour import Tour
 from app.models.upcoming_tour import UpcomingTour, get_ist_today
+from app.utils.revalidation import clear_backend_cache_and_revalidate
 
 upcoming_tours_bp = Blueprint("upcoming_tours", __name__)
 
@@ -36,6 +37,7 @@ def _resolve_tour(payload: dict) -> Tour | None:
 
 @upcoming_tours_bp.get("")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def list_public_upcoming_tours():
     """Return active upcoming and currently ongoing tours for the hero carousel."""
     today = get_ist_today()
@@ -125,6 +127,7 @@ def create_upcoming_tour():
     )
     db.session.add(entry)
     db.session.commit()
+    clear_backend_cache_and_revalidate([tour.slug])
 
     return jsonify(entry.to_dict()), 201
 
@@ -186,6 +189,8 @@ def update_upcoming_tour(entry_id: int):
             return jsonify({"error": "display_order must be an integer"}), 400
 
     db.session.commit()
+    slugs = [entry.tour.slug] if entry.tour and entry.tour.slug else None
+    clear_backend_cache_and_revalidate(slugs)
     return jsonify(entry.to_dict()), 200
 
 
@@ -196,6 +201,8 @@ def delete_upcoming_tour(entry_id: int):
     if not entry:
         return jsonify({"error": "Upcoming tour schedule not found"}), 404
 
+    slugs = [entry.tour.slug] if entry.tour and entry.tour.slug else None
     db.session.delete(entry)
     db.session.commit()
+    clear_backend_cache_and_revalidate(slugs)
     return jsonify({"success": True, "deleted_id": entry_id}), 200

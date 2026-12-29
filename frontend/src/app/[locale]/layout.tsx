@@ -15,7 +15,7 @@ import { CookieConsentGate } from '@/components/ui/CookieConsentGate';
 import { FloatingDestinations } from '@/components/floatingDestinations/floatintDestinations';
 
 export const dynamic = 'force-static';
-export const revalidate = 86400;
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export function generateStaticParams() {
@@ -30,6 +30,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
 
   const t = await getTranslations({
     locale,
@@ -95,6 +96,7 @@ export default async function LocaleLayout({
     <NextIntlClientProvider locale={locale} messages={messages}>
       <QueryProvider>
         <div
+          lang={locale}
           className={
             locale === 'kn'
               ? 'font-kannada min-h-screen flex flex-col'

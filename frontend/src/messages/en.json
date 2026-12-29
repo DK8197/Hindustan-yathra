@@ -48,6 +48,7 @@
     "starts_in_days": "In {days} days",
     "view_tour_cta": "Explore & Book",
     "contact_for_price": "Contact for price",
+    "view_details": "View Details",
     "prev_slide": "Previous slide",
     "next_slide": "Next slide"
   },
@@ -146,6 +147,7 @@
     "starting_from": "Starting from",
     "duration_compact": "{days}D · {nights}N",
     "contact_for_price": "Contact for price",
+    "view_details": "View Details",
     "call_us": "Call us",
     "per_person": "per person",
     "faq": "Frequently Asked Questions",

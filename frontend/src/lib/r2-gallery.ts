@@ -2,6 +2,7 @@ import {
   S3Client,
   ListObjectsV2Command,
 } from '@aws-sdk/client-s3';
+import { buildSnapshot } from '@/lib/build-snapshot';
 
 const s3 = new S3Client({
   region: 'auto',
@@ -20,6 +21,10 @@ const IMAGE_REGEX =
 export async function getAllGalleryImages(): Promise<
   string[]
 > {
+  if (buildSnapshot.galleryImages.length > 0) {
+    return buildSnapshot.galleryImages;
+  }
+
   const cdnUrl =
     process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
 

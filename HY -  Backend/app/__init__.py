@@ -1,5 +1,7 @@
 import os
-from flask import Flask,request,abort
+from flask import Flask, request, abort
+from flask_caching import Cache
+from flask_compress import Compress
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -32,6 +34,8 @@ load_dotenv()
 app = Flask(__name__)
 db = SQLAlchemy()
 migrate = Migrate()
+cache = Cache()
+compress = Compress()
 
 redis_url = os.getenv("REDIS_URL")
 rate_limit_url = os.getenv("RATE_LIMIT_STORAGE_URL") or redis_url
@@ -83,10 +87,15 @@ def create_app(test_config=None):
         JWT_SECRET_KEY=os.getenv("JWT_SECRET_KEY", "dev-secret"),
         SQLALCHEMY_DATABASE_URI=db_uri,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        SQLALCHEMY_ENGINE_OPTIONS={
-            "pool_pre_ping": True,
-            "pool_recycle": 300,
-        },
+        CACHE_TYPE="SimpleCache",
+        CACHE_DEFAULT_TIMEOUT=86400,
+        COMPRESS_MIMETYPES=[
+            "application/json",
+            "text/html",
+            "text/css",
+            "application/javascript",
+        ],
+        COMPRESS_MIN_SIZE=500,
         REDIS_URL=os.getenv("REDIS_URL", "redis://localhost:6379/0"),
         UPLOAD_FOLDER=os.getenv("UPLOAD_FOLDER", "/tmp/hindustanyathra/uploads"),
         JSON_SORT_KEYS=False,
@@ -94,6 +103,21 @@ def create_app(test_config=None):
 
     if test_config:
         app.config.update(test_config)
+
+    effective_db_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+    engine_options = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+    if effective_db_uri.startswith("postgresql"):
+        engine_options.update(
+            {
+                "pool_size": 3,
+                "max_overflow": 2,
+                "pool_timeout": 30,
+            }
+        )
+    app.config.setdefault("SQLALCHEMY_ENGINE_OPTIONS", engine_options)
 
     SECRET = os.environ.get('API_SECRET')
     
@@ -103,7 +127,7 @@ def create_app(test_config=None):
             return None
         if request.method == "OPTIONS":
             return "", 204
-        if request.path == "/health":
+        if request.path in ("/health", "/api/health"):
             return None
 
         if SECRET and request.headers.get("X-App-Key") != SECRET:
@@ -114,6 +138,39 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
+    cache.init_app(app)
+    cache.clear()
+    compress.init_app(app)
+
+    _PUBLIC_CACHE_PREFIXES = (
+        "/api/v1/tours",
+        "/api/v1/packages",
+        "/api/v1/details",
+        "/api/v1/destinations",
+        "/api/v1/testimonials",
+        "/api/v1/social/links",
+        "/api/v1/upcoming-tours",
+    )
+
+    @app.after_request
+    def apply_public_cache_headers(response):
+        if (
+            request.method == "GET"
+            and response.status_code == 200
+            and request.path.startswith(_PUBLIC_CACHE_PREFIXES)
+            and not request.path.startswith(
+                (
+                    "/api/v1/admin",
+                    "/api/v1/upcoming-tours/admin",
+                    "/api/v1/social/admin",
+                )
+            )
+            and "Cache-Control" not in response.headers
+        ):
+            response.headers["Cache-Control"] = (
+                "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+            )
+        return response
 
     from app.models.user import User
     from app.models.tour import Tour
@@ -167,6 +224,7 @@ def create_app(test_config=None):
 
 
     @app.get("/health")
+    @app.get("/api/health")
     def health():
         import time
         from sqlalchemy import text

@@ -387,7 +387,7 @@ export function TravelEnquiryForm({
   }
 
   const inputBaseCls =
-    'h-12 w-full rounded-xl border bg-white px-4 text-base text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400';
+    'h-11 w-full min-w-0 rounded-xl border bg-white px-3.5 text-base text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400';
 
   return (
     <form
@@ -396,7 +396,7 @@ export function TravelEnquiryForm({
       name="travel_enquiry"
       noValidate
       onSubmit={handleSubmit}
-      className={`space-y-5 ${shakeCount > 0 ? 'form-shake' : ''}`}
+      className={`w-full min-w-0 max-w-full space-y-3.5 ${shakeCount > 0 ? 'form-shake' : ''}`}
     >
       {/* Context-Aware Header */}
       {tourContext ? (
@@ -433,15 +433,15 @@ export function TravelEnquiryForm({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <div>
-            <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {t('category_label')}
             </span>
             <div
               role="radiogroup"
               aria-label={t('category_label')}
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap gap-1.5"
             >
               {categories.map((cat) => {
                 const active = selectedCategory === cat.key;
@@ -452,7 +452,7 @@ export function TravelEnquiryForm({
                     role="radio"
                     aria-checked={active}
                     onClick={() => setSelectedCategory(cat.key)}
-                    className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] sm:text-sm ${
+                    className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] ${
                       active
                         ? 'border-[#8C3B2B] bg-[#8C3B2B] text-white shadow-sm'
                         : 'border-black/10 bg-[#FAF8F5] text-slate-700 hover:border-[#8C3B2B]/40 hover:bg-white'
@@ -468,7 +468,7 @@ export function TravelEnquiryForm({
           <div>
             <label
               htmlFor={`${formId}-destination`}
-              className="mb-1.5 block text-sm font-medium text-slate-800"
+              className="mb-1 block text-xs font-semibold text-slate-700"
             >
               {t('destination')}{' '}
               <span className="font-normal text-slate-500">({t('optional')})</span>
@@ -487,105 +487,107 @@ export function TravelEnquiryForm({
         </div>
       )}
 
-      {/* Group 1: Traveler Details */}
-      <div className="space-y-3.5">
-        <div>
-          <label
-            htmlFor={`${formId}-name`}
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-          >
-            {t('name')} <span className="text-[#8C3B2B]">*</span>
-          </label>
-          <input
-            id={`${formId}-name`}
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
-            aria-invalid={showNameError}
-            aria-describedby={showNameError ? `${formId}-name-err` : undefined}
-            className={`${inputBaseCls} ${
-              showNameError
-                ? 'border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-200'
-                : 'border-slate-300 focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20'
-            }`}
-          />
-          {showNameError && (
-            <p
-              id={`${formId}-name-err`}
-              className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700"
+      {/* Group 1: Traveler Details (Compact 2-col on sm+) */}
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="min-w-0">
+            <label
+              htmlFor={`${formId}-name`}
+              className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('err_name')}</span>
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor={`${formId}-phone`}
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-          >
-            {t('phone')} <span className="text-[#8C3B2B]">*</span>
-          </label>
-          <div className="relative">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-1.5 left-1.5 flex items-center rounded-lg border border-black/10 bg-[#EEF3F7] px-2.5 text-sm font-semibold text-himalaya-900"
-            >
-              +91
-            </span>
+              {t('name')} <span className="text-[#8C3B2B]">*</span>
+            </label>
             <input
-              id={`${formId}-phone`}
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
+              id={`${formId}-name`}
+              name="name"
+              type="text"
+              autoComplete="name"
               required
-              placeholder="90600 85635"
-              value={formattedPhone}
-              onChange={(e) => {
-                const { digits } = formatIndianMobileDigits(e.target.value);
-                setPhoneDigits(digits);
-              }}
-              onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
-              aria-invalid={showPhoneError}
-              aria-describedby={showPhoneError ? `${formId}-phone-err` : undefined}
-              className={`h-12 w-full rounded-xl border bg-white pl-16 pr-4 text-base tabular-nums text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 ${
-                showPhoneError
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+              aria-invalid={showNameError}
+              aria-describedby={showNameError ? `${formId}-name-err` : undefined}
+              className={`${inputBaseCls} ${
+                showNameError
                   ? 'border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-200'
                   : 'border-slate-300 focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20'
               }`}
             />
+            {showNameError && (
+              <p
+                id={`${formId}-name-err`}
+                className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('err_name')}</span>
+              </p>
+            )}
           </div>
-          {showPhoneError && (
-            <p
-              id={`${formId}-phone-err`}
-              className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700"
-            >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('err_phone')}</span>
-            </p>
-          )}
 
-          <label className="mt-2.5 flex min-h-9 cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-700 sm:text-sm">
-            <input
-              type="checkbox"
-              checked={whatsappOptIn}
-              onChange={(e) => setWhatsappOptIn(e.target.checked)}
-              className="h-4 w-4 shrink-0 rounded border-slate-400 accent-emerald-700"
-            />
-            <span>{t('whatsapp_pdf_optin')}</span>
-          </label>
+          <div className="min-w-0">
+            <label
+              htmlFor={`${formId}-phone`}
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              {t('phone')} <span className="text-[#8C3B2B]">*</span>
+            </label>
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-1 left-1 flex items-center rounded-lg border border-black/10 bg-[#EEF3F7] px-2 text-xs font-bold text-himalaya-900"
+              >
+                +91
+              </span>
+              <input
+                id={`${formId}-phone`}
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                placeholder="90600 85635"
+                value={formattedPhone}
+                onChange={(e) => {
+                  const { digits } = formatIndianMobileDigits(e.target.value);
+                  setPhoneDigits(digits);
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
+                aria-invalid={showPhoneError}
+                aria-describedby={showPhoneError ? `${formId}-phone-err` : undefined}
+                className={`h-11 w-full min-w-0 rounded-xl border bg-white pl-12 pr-3 text-base tabular-nums text-slate-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 ${
+                  showPhoneError
+                    ? 'border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-200'
+                    : 'border-slate-300 focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20'
+                }`}
+              />
+            </div>
+            {showPhoneError && (
+              <p
+                id={`${formId}-phone-err`}
+                className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('err_phone')}</span>
+              </p>
+            )}
+          </div>
         </div>
+
+        <label className="flex min-h-7 cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+          <input
+            type="checkbox"
+            checked={whatsappOptIn}
+            onChange={(e) => setWhatsappOptIn(e.target.checked)}
+            className="h-4 w-4 shrink-0 rounded border-slate-400 accent-emerald-700"
+          />
+          <span>{t('whatsapp_pdf_optin')}</span>
+        </label>
 
         <div>
           <label
             htmlFor={`${formId}-email`}
-            className="mb-1.5 block text-sm font-medium text-slate-800"
+            className="mb-1 block text-xs font-semibold text-slate-700"
           >
             {t('email')}{' '}
             <span className="font-normal text-slate-500">({t('optional')})</span>
@@ -619,14 +621,14 @@ export function TravelEnquiryForm({
         </div>
       </div>
 
-      {/* Group 2: Smart Trip Configuration */}
-      <div className="space-y-4 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
+      {/* Group 2: Smart Trip Configuration (Compact) */}
+      <div className="space-y-3 rounded-xl border border-black/10 bg-[#FAF8F5] p-3">
         {/* Departure City Quick-Pills */}
         <div>
-          <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">
+          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
             {t('departure_city')}
           </span>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {departureOptions.map((opt) => {
               const active = departureOption === opt.key;
               return (
@@ -634,7 +636,7 @@ export function TravelEnquiryForm({
                   key={opt.key}
                   type="button"
                   onClick={() => setDepartureOption(opt.key)}
-                  className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] ${
+                  className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] ${
                     active
                       ? 'border-himalaya-900 bg-himalaya-900 text-white shadow-sm'
                       : 'border-black/10 bg-white text-slate-700 hover:border-himalaya-700/40'
@@ -653,7 +655,7 @@ export function TravelEnquiryForm({
               placeholder={t('departure_other_placeholder')}
               value={otherDepartureCity}
               onChange={(e) => setOtherDepartureCity(e.target.value)}
-              className="mt-2.5 h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20"
+              className="mt-2 h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 outline-none transition focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20"
             />
           )}
         </div>
@@ -662,11 +664,11 @@ export function TravelEnquiryForm({
         <div>
           <label
             htmlFor={`${formId}-date`}
-            className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600"
+            className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600"
           >
             {t('travel_date')}
           </label>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { key: 'this_month' as const, label: t('flex_this_month') },
@@ -683,7 +685,7 @@ export function TravelEnquiryForm({
                     setFlexibility(pill.key);
                     setTravelDate('');
                   }}
-                  className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] ${
+                  className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] ${
                     active
                       ? 'border-[#8C3B2B] bg-[#8C3B2B] text-white shadow-sm'
                       : 'border-black/10 bg-white text-slate-700 hover:border-[#8C3B2B]/40'
@@ -695,9 +697,9 @@ export function TravelEnquiryForm({
             })}
           </div>
 
-          <div className="relative mt-2.5">
+          <div className="relative mt-2">
             <Calendar
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
               aria-hidden="true"
             />
             <input
@@ -710,24 +712,24 @@ export function TravelEnquiryForm({
                 setTravelDate(val);
                 setFlexibility(val ? 'specific' : 'flexible');
               }}
-              className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-base text-slate-900 outline-none transition focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20"
+              className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-base text-slate-900 outline-none transition focus:border-[#8C3B2B] focus:ring-2 focus:ring-[#8C3B2B]/20"
             />
           </div>
         </div>
 
-        {/* Travelers Stepper UI */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-center justify-between rounded-xl border border-black/10 bg-white px-3 py-2">
-            <span className="text-sm font-semibold text-himalaya-900">
+        {/* Travelers Stepper UI (Stacked on mobile, 2-col on sm+) */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-black/10 bg-white px-3 py-1.5">
+            <span className="truncate text-xs font-semibold text-himalaya-900 sm:text-sm">
               {t('adults')}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 aria-label={`Decrease ${t('adults')}`}
                 disabled={adults <= 1}
                 onClick={() => setAdults((n) => Math.max(1, n - 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform,opacity] duration-150 hover:bg-[#EEF3F7] active:scale-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform,opacity] duration-150 hover:bg-[#EEF3F7] active:scale-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -741,24 +743,24 @@ export function TravelEnquiryForm({
                 type="button"
                 aria-label={`Increase ${t('adults')}`}
                 onClick={() => setAdults((n) => Math.min(50, n + 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform] duration-150 hover:bg-[#EEF3F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform] duration-150 hover:bg-[#EEF3F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-black/10 bg-white px-3 py-2">
-            <span className="text-sm font-semibold text-himalaya-900">
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-black/10 bg-white px-3 py-1.5">
+            <span className="truncate text-xs font-semibold text-himalaya-900 sm:text-sm">
               {t('children')}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 aria-label={`Decrease ${t('children')}`}
                 disabled={children <= 0}
                 onClick={() => setChildren((n) => Math.max(0, n - 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform,opacity] duration-150 hover:bg-[#EEF3F7] active:scale-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform,opacity] duration-150 hover:bg-[#EEF3F7] active:scale-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -772,7 +774,7 @@ export function TravelEnquiryForm({
                 type="button"
                 aria-label={`Increase ${t('children')}`}
                 onClick={() => setChildren((n) => Math.min(30, n + 1))}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform] duration-150 hover:bg-[#EEF3F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-[#FAF8F5] text-himalaya-900 transition-[background-color,transform] duration-150 hover:bg-[#EEF3F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -815,7 +817,7 @@ export function TravelEnquiryForm({
 
       {/* Consent */}
       <div>
-        <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
+        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
           <input
             type="checkbox"
             checked={consent}
@@ -824,12 +826,12 @@ export function TravelEnquiryForm({
               setTouched((prev) => ({ ...prev, consent: true }));
             }}
             aria-invalid={showConsentError}
-            className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-[#8C3B2B]"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-400 accent-[#8C3B2B]"
           />
           <span>{t('prompt_consent')}</span>
         </label>
         {showConsentError && (
-          <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-700">
+          <p className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{t('err_consent')}</span>
           </p>
@@ -839,7 +841,7 @@ export function TravelEnquiryForm({
       {status === 'error' && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-900"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900 sm:text-sm"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t('status_error')}</span>
@@ -850,7 +852,7 @@ export function TravelEnquiryForm({
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#8C3B2B] px-5 text-base font-semibold text-white shadow-sm transition-[background-color,transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#9A4434] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] focus-visible:ring-offset-2"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#8C3B2B] px-5 text-sm font-semibold text-white shadow-sm transition-[background-color,transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#9A4434] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] focus-visible:ring-offset-2 sm:text-base"
         >
           {status === 'submitting' ? (
             <>

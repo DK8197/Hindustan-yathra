@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
 import {
   Cabin,
   Dancing_Script,
@@ -120,16 +119,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const locale = await getLocale();
-
   return (
     <html
-      lang={locale}
+      lang="en"
       suppressHydrationWarning
       className={`${jakarta.variable} ${playfair.variable} ${kannada.variable} ${brochureHead.variable} ${brochureScript.variable}`}
     >
@@ -157,7 +154,7 @@ export default async function RootLayout({
           text-foreground
         "
       >
-        <JsonLd data={buildOrganizationJsonLd(locale === 'kn' ? 'kn' : 'en')} />
+        <JsonLd data={buildOrganizationJsonLd('en')} />
         {children}
       </body>
     </html>

@@ -9,6 +9,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from copy import deepcopy
 from app.services.tour_admin_service import get_tours_admin
 from app import limiter
+from app.utils.revalidation import clear_backend_cache_and_revalidate
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -22,6 +23,7 @@ def update_status():
     tour.active = data["active"]
 
     db.session.commit()
+    clear_backend_cache_and_revalidate([tour.slug] if tour.slug else None)
 
     return jsonify({
         "success": True
@@ -106,7 +108,10 @@ def upload_tour():
             "ok": False,
             "error": "Slug in the Excel file does not match the provided slug."
         }, 504
-    
+
+    uploaded_slug = result.get("slug") if isinstance(result, dict) else None
+    clear_backend_cache_and_revalidate([uploaded_slug] if uploaded_slug else None)
+
     return {
         "ok": True,
         **result
@@ -287,6 +292,7 @@ def update_tour_media(slug):
         db.session.commit()
 
         db.session.refresh(tour)
+        clear_backend_cache_and_revalidate([tour.slug])
 
         print("SUCCESSFULLY SAVED")
 

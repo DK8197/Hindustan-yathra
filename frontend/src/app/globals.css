@@ -91,6 +91,7 @@ html {
 
 body {
   @apply bg-white text-slate-800 antialiased;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
 }
 
 .font-display {
@@ -110,12 +111,58 @@ h6 {
   font-family: var(--font-playfair), Georgia, serif;
 }
 
-body,
+[lang='kn'],
+:lang(kn) {
+  font-family: var(--font-kannada), var(--font-jakarta), sans-serif;
+  letter-spacing: normal !important;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+:lang(kn) h1 {
+  font-family: var(--font-kannada), var(--font-jakarta), sans-serif;
+  line-height: 1.35;
+}
+
+:lang(kn) h2 {
+  font-family: var(--font-kannada), var(--font-jakarta), sans-serif;
+  line-height: 1.45;
+}
+
+:lang(kn) h3,
+:lang(kn) h4,
+:lang(kn) h5,
+:lang(kn) h6 {
+  font-family: var(--font-kannada), var(--font-jakarta), sans-serif;
+  line-height: 1.55;
+}
+
+:lang(kn) p,
+:lang(kn) li {
+  line-height: 1.75;
+}
+
+:lang(kn) input,
+:lang(kn) textarea,
+:lang(kn) select,
+:lang(kn) button {
+  font-family: var(--font-kannada), var(--font-jakarta), sans-serif;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+/* Prevent clipping of Kannada ascenders and bottom ottaksharas inside line-clamp boxes */
+:lang(kn) [class*='line-clamp-'] {
+  padding-top: 0.125rem;
+  padding-bottom: 0.2rem;
+  line-height: 1.65;
+}
+
 input,
 textarea,
 select,
 button {
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: inherit;
 }
 
 :focus-visible {

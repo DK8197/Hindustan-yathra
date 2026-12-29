@@ -17,7 +17,8 @@ type Params = {
   locale: 'en' | 'kn';
 };
 
-export const revalidate = 86400;
+export const dynamic = 'force-static';
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
@@ -26,6 +27,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'destinations' });
 
   return buildPageMetadata({
@@ -41,11 +43,9 @@ export default async function DestinationsPage({
 }: {
   params: Promise<Params>;
 }) {
-  const [{ locale }, { tours, loadFailed }] = await Promise.all([
-    params,
-    getAllToursPaginated(),
-  ]);
+  const { locale } = await params;
   setRequestLocale(locale);
+  const { tours, loadFailed } = await getAllToursPaginated();
 
   const [t, tSections] = await Promise.all([
     getTranslations({ locale, namespace: 'destinations' }),

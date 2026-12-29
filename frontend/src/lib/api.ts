@@ -3,7 +3,7 @@ export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   'http://localhost:5000';
 
-export const DEFAULT_REVALIDATE_SECONDS = 86400; // 24 hours
+export const DEFAULT_REVALIDATE_SECONDS: number | false = false; // Build once; never auto-revalidate
 const COLD_START_TIMEOUT_MS = 15000;
 const RETRY_DELAYS_MS = [400, 1000] as const;
 const RETRYABLE_STATUS_CODES = new Set([502, 503, 504]);
@@ -73,7 +73,11 @@ export async function fetchApi(
       'X-App-Key': process.env.API_SECRET ?? '',
       ...customHeaders,
     },
-    ...(cache ? { cache } : { next: { revalidate, tags } }),
+    ...(cache
+      ? { cache }
+      : revalidate === false
+        ? { cache: 'force-cache', next: { revalidate: false, tags } }
+        : { next: { revalidate, tags } }),
   };
 
   let lastError: unknown;

@@ -1,13 +1,15 @@
 from flask import Blueprint, jsonify, request
 
-from app import db, limiter, redis_client
+from app import cache, db, limiter
 from app.models.tour import Tour
+from app.utils.revalidation import clear_backend_cache_and_revalidate
 
 details_bp = Blueprint("details", __name__)
 
 
 @details_bp.get("")
 @limiter.limit("60 per minute")
+@cache.cached(timeout=86400)
 def list_tours():
     tours = Tour.query.filter_by(active=True).all()
     return jsonify([tour.to_dict() for tour in tours])
@@ -30,12 +32,13 @@ def create_tour():
     )
     db.session.add(tour)
     db.session.commit()
-    redis_client.delete("tours:all")
+    clear_backend_cache_and_revalidate([tour.slug])
     return jsonify(tour.to_dict()), 201
 
 
 @details_bp.get("/<string:tour_id>")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def get_tour(tour_id):
     tour = Tour.query.filter_by(slug=tour_id, active=True).first_or_404()
     return jsonify(tour.to_dict())

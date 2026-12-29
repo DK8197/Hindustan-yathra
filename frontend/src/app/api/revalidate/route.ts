@@ -63,6 +63,9 @@ export async function POST(request: NextRequest) {
       revalidateTag(tag);
     }
 
+    // Manual full-layout purge when explicitly triggered by admin/operator.
+    revalidatePath('/', 'layout');
+
     // Refresh static/ISR locale entrypoints immediately.
     const basePaths = [
       '/en',

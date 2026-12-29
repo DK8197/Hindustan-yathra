@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -46,7 +45,6 @@ export function ContactSection({
 }) {
   const t = useTranslations('contact');
   const tSections = useTranslations('sections');
-  const tFooter = useTranslations('footer');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const Heading = headingLevel;
@@ -74,29 +72,11 @@ export function ContactSection({
     { key: 'e2', value: 'info@hindustanyatra.com' },
   ] as const;
 
-  const accreditations = [
-    {
-      label: tFooter('accreditation_tourism'),
-      code: 'DOT25/03/0000141',
-      image: '/images/karnataka-state-tourism-logo.png',
-    },
-    {
-      label: tFooter('accreditation_iso'),
-      code: '09114565A',
-      image: '/images/iso-certified-company.png',
-    },
-    {
-      label: tFooter('accreditation_irctc'),
-      code: 'IRCTC-AGT-6119',
-      image: '/images/irctc-logo.png',
-    },
-  ] as const;
-
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 bg-[#FAF8F5]"
+      className="scroll-mt-20 overflow-x-clip bg-[#FAF8F5]"
     >
       <div
         className={
@@ -117,11 +97,11 @@ export function ContactSection({
         </p>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 md:px-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 md:px-12">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left Column (7/12): Trip Planner Form Card */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm sm:p-8">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-black/10 bg-white p-4 shadow-sm sm:p-6">
               <Suspense
                 fallback={
                   <TravelEnquiryForm
@@ -135,10 +115,10 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Right Column (5/12): Direct Assistance, Head Office, Accreditations */}
-          <div className="space-y-6 lg:col-span-5">
+          {/* Right Column (5/12): Direct Assistance & Head Office */}
+          <div className="min-w-0 space-y-5 lg:col-span-5">
             {/* Direct Assistance Card */}
-            <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
               <h3 className="font-display text-xl font-semibold text-himalaya-900">
                 {t('direct_assistance')}
               </h3>
@@ -277,43 +257,10 @@ export function ContactSection({
                 <iframe
                   title="Hindustan Yatra Office"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3847.49437530746!2d75.14006667488832!3d15.349689285230303!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb8d7a1d1fdc27f%3A0xda2cb0a266c7d9a9!2sHindustan%20Yatra!5e0!3m2!1sen!2sin!4v1783166349537!5m2!1sen!2sin"
-                  className="h-56 w-full"
+                  className="h-44 w-full"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
-              </div>
-            </div>
-
-            {/* Accreditations Card */}
-            <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {t('accreditations_title')}
-              </h3>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
-                {accreditations.map((item) => (
-                  <div
-                    key={item.code}
-                    className="flex items-center gap-3 rounded-xl border border-black/5 bg-[#FAF8F5] px-3 py-2"
-                  >
-                    <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-black/5 bg-white p-1">
-                      <Image
-                        src={item.image}
-                        alt={item.label}
-                        width={32}
-                        height={32}
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-himalaya-900">
-                        {item.label}
-                      </div>
-                      <div className="text-[11px] font-medium text-slate-500">
-                        {item.code}
-                      </div>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>

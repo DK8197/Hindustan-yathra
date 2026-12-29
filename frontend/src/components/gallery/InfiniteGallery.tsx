@@ -23,7 +23,83 @@ interface Props {
   images: string[];
 }
 
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 24;
+
+interface GalleryTileProps {
+  url: string;
+  index: number;
+  total: number;
+  alt: string;
+  onOpen: (index: number) => void;
+}
+
+function GalleryTile({ url, index, total, alt, onOpen }: GalleryTileProps) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [url]);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(index)}
+      aria-label={`Open gallery image ${index + 1} of ${total}`}
+      className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-xl border border-black/5 bg-slate-200/70 text-left shadow-sm transition-[box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-xl active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:mb-4 sm:rounded-2xl"
+    >
+      {/* Calm placeholder shimmer while decoding */}
+      {!loaded && !failed && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-200/90 via-slate-100/90 to-slate-200/90 motion-reduce:animate-none"
+        />
+      )}
+
+      {failed ? (
+        <span className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 bg-slate-100 text-slate-400">
+          <Camera className="h-6 w-6" aria-hidden="true" />
+          <span className="text-[11px] font-medium">Memory #{index + 1}</span>
+        </span>
+      ) : (
+        <Image
+          ref={imgRef}
+          src={url}
+          alt={alt}
+          width={800}
+          height={600}
+          sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+          loading={index < 8 ? 'eager' : 'lazy'}
+          fetchPriority={index < 4 ? 'high' : undefined}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`block h-auto w-full transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+
+      {/* Hover overlay */}
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
+
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between p-3 text-white opacity-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none sm:p-4">
+        <span className="text-xs font-medium sm:text-sm">
+          Memory #{index + 1}
+        </span>
+        <Expand className="h-4 w-4 shrink-0" />
+      </span>
+
+      <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/30 p-2 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <Expand className="h-4 w-4" />
+      </span>
+    </button>
+  );
+}
 
 export function InfiniteGallery({ images }: Props) {
   const t = useTranslations('sections');
@@ -150,41 +226,17 @@ export function InfiniteGallery({ images }: Props) {
         </span>
       </div>
 
-      {/* Masonry gallery */}
-      <div className="columns-2 gap-3 sm:columns-2 sm:gap-4 lg:columns-3 xl:columns-4">
+      {/* Masonry gallery (natural aspect ratios, progressive scroll loading from Vercel static cache) */}
+      <div className="columns-2 gap-3 sm:gap-4 lg:columns-3 xl:columns-4">
         {visibleImages.map((url, i) => (
-          <button
+          <GalleryTile
             key={`${url}-${i}`}
-            type="button"
-            onClick={() => setSelectedIndex(i)}
-            aria-label={`Open gallery image ${i + 1} of ${total}`}
-            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-xl bg-slate-200/70 text-left shadow-sm transition-shadow duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:mb-4 sm:rounded-2xl"
-          >
-            <Image
-              src={url}
-              alt={t('gallery_image_alt', { index: i + 1 })}
-              width={1200}
-              height={800}
-              sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
-              loading={i < 8 ? 'eager' : 'lazy'}
-              decoding="async"
-              className="h-auto w-full transition-transform duration-200 ease-[ease] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
-            />
-
-            {/* Hover overlay */}
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
-
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between p-3 text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:group-hover:translate-y-2 motion-reduce:group-focus-visible:translate-y-2 sm:p-4">
-              <span className="text-xs font-medium sm:text-sm">
-                Memory #{i + 1}
-              </span>
-              <Expand className="h-4 w-4 shrink-0" />
-            </span>
-
-            <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/30 p-2 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-              <Expand className="h-4 w-4" />
-            </span>
-          </button>
+            url={url}
+            index={i}
+            total={total}
+            alt={t('gallery_image_alt', { index: i + 1 })}
+            onOpen={setSelectedIndex}
+          />
         ))}
       </div>
 

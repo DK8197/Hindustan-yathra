@@ -1,5 +1,5 @@
 import { Award, MapPin, MessageCircle, ShieldCheck, Star, TrainFront } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import { Button } from '@/components/ui/Button';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919060085635';
 
@@ -70,7 +70,7 @@ export function HubballiCredentialsSection({ locale }: { locale: 'en' | 'kn' }) 
     <section
       id="home-intro"
       aria-labelledby="home-intro-heading"
-      className="bg-gradient-to-b from-[#EEF3F7] via-[#D6E2EB]/45 to-[#FAF8F5] px-6 py-16 md:px-12"
+      className="bg-gradient-to-b from-[#EEF3F7] via-[#D6E2EB]/45 to-[#FAF8F5] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: SEO-Rich Narrative & Local Hub */}
@@ -112,26 +112,25 @@ export function HubballiCredentialsSection({ locale }: { locale: 'en' | 'kn' }) 
             </p>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <Link
-              href="/contact"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#8C3B2B] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#9A4434] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] focus-visible:ring-offset-2"
-            >
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Button href="/contact" variant="primary" size="lg">
               <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span>
                 {isKannada ? 'ಕೊಪ್ಪಿಕರ್ ರಸ್ತೆ ಕಚೇರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ' : 'Visit Koppikar Road Office'}
               </span>
-            </Link>
+            </Button>
 
-            <a
+            <Button
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+              external
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#8C3B2B]/40 bg-white px-6 py-3 text-sm font-semibold text-[#8C3B2B] shadow-sm transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#8C3B2B] hover:bg-[#FAF8F5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B2B] focus-visible:ring-offset-2"
+              variant="whatsapp"
+              size="lg"
             >
               <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span>{isKannada ? 'WhatsApp ನಲ್ಲಿ ಚಾಟ್ ಮಾಡಿ' : 'Chat on WhatsApp'}</span>
-            </a>
+            </Button>
           </div>
         </div>
 

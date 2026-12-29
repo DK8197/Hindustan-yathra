@@ -15,3 +15,5 @@ Artifacts/
 !.github/workflows/backend-cloud-run.yml
 graphify-out/
 .neon
+frontend/public/static-media/
+frontend/.next/cache/r2-mirror/

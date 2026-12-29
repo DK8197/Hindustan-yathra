@@ -2,7 +2,7 @@ import json
 import re
 from flask import Blueprint, jsonify
 
-from app import limiter
+from app import cache, limiter
 from app.models.tour import Tour
 
 packages_bp = Blueprint("packages", __name__)
@@ -36,6 +36,7 @@ def _format_iso_utc(dt) -> str | None:
 
 @packages_bp.get("/sitemap-slugs")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def sitemap_slugs():
     tours = (
         Tour.query.filter(Tour.active.is_(True))
@@ -69,6 +70,7 @@ def sitemap_slugs():
 
 @packages_bp.get("/<string:slug>")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def package_by_slug(slug: str):
     tour = Tour.query.filter_by(slug=slug, active=True).first()
     if not tour:

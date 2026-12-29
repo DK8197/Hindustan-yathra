@@ -79,7 +79,7 @@ export function HubliTourCategoriesSection({ locale }: { locale: 'en' | 'kn' }) 
     <section
       id="hubli-tour-categories"
       aria-labelledby="hubli-tour-categories-heading"
-      className="bg-[#FAF8F5] px-6 py-16 md:px-12"
+      className="bg-[#FAF8F5] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -136,7 +136,11 @@ export function HubliTourCategoriesSection({ locale }: { locale: 'en' | 'kn' }) 
                   {cat.title[locale]}
                 </h3>
 
-                <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#1E293B]/85 sm:mt-2 sm:text-sm">
+                <p
+                  className={`mt-1.5 line-clamp-3 py-0.5 text-xs text-[#1E293B]/85 sm:mt-2 sm:text-sm ${
+                    isKannada ? 'leading-[1.75]' : 'leading-relaxed'
+                  }`}
+                >
                   {cat.description[locale]}
                 </p>
 

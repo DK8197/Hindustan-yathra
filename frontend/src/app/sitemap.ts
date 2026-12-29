@@ -3,7 +3,8 @@ import { getPackageSitemapEntries, type PackageSitemapEntry } from '@/lib/tours-
 import { getPathname, routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/seo';
 
-export const revalidate = 3600;
+export const dynamic = 'force-static';
+export const revalidate = false;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const packageEntries = await getPackageSitemapEntries();

@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from app import limiter
+from app import cache, limiter
 
 from app.services.tour_service import (
     get_tours,
@@ -19,6 +19,7 @@ tours_bp = Blueprint(
 
 @tours_bp.get("")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400, query_string=True)
 def list_tours():
 
     page = request.args.get(
@@ -63,6 +64,7 @@ def list_tours():
 
 @tours_bp.get("/featured")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def featured_tours():
     return jsonify(
         get_featured_tours()
@@ -71,6 +73,7 @@ def featured_tours():
 
 @tours_bp.get("/categories")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def categories():
     return jsonify(
         get_categories()
@@ -79,6 +82,7 @@ def categories():
 
 @tours_bp.get("/slug/<slug>")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def tour_by_slug(slug):
     return jsonify(
         get_tour_by_slug(slug)
@@ -87,6 +91,7 @@ def tour_by_slug(slug):
 
 @tours_bp.get("/category/<category>")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def tours_by_category(category):
     return jsonify(
         get_tours_by_category(category)
@@ -95,6 +100,7 @@ def tours_by_category(category):
 
 @tours_bp.get("/related/<slug>")
 @limiter.limit("120 per minute")
+@cache.cached(timeout=86400)
 def related_tours(slug):
     return jsonify(
         get_related_tours(slug)

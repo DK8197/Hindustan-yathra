@@ -11,7 +11,8 @@ import {
 
 type Params = { locale: 'en' | 'kn' };
 
-export const revalidate = 86400;
+export const dynamic = 'force-static';
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
@@ -20,6 +21,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'sections' });
 
   return buildPageMetadata({

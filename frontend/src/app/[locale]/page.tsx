@@ -29,7 +29,8 @@ import {
   WEBSITE_ID,
 } from '@/lib/seo';
 
-export const revalidate = 86400;
+export const dynamic = 'force-static';
+export const revalidate = false;
 export const preferredRegion = 'bom1';
 
 export async function generateMetadata({
@@ -38,6 +39,7 @@ export async function generateMetadata({
   params: Promise<{ locale: 'en' | 'kn' }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
 
   const seoTitle =
     locale === 'kn'

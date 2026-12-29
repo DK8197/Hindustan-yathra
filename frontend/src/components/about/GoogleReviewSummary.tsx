@@ -48,7 +48,7 @@ export default function GoogleReviewSummary() {
         >
           <div className="flex flex-wrap items-center gap-5 sm:gap-6">
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+              <span className="font-display text-4xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-5xl">
                 4.9
               </span>
             </div>
@@ -224,7 +224,11 @@ export default function GoogleReviewSummary() {
                         initial={shouldReduceMotion ? false : { opacity: 0.8 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.2 }}
-                        className={isExpanded ? '' : 'line-clamp-4'}
+                        className={
+                          isExpanded
+                            ? 'py-0.5'
+                            : `line-clamp-4 py-0.5 ${locale === 'kn' ? 'leading-[1.75]' : ''}`
+                        }
                       >
                         {reviewText}
                       </motion.p>

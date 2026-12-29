@@ -1,10 +1,12 @@
 from flask import Blueprint, jsonify, request
 from app.models.social_media import SocialMediaLink
-from app import db
+from app import cache, db
+from app.utils.revalidation import clear_backend_cache_and_revalidate
 
 social_bp = Blueprint("social",__name__)
 
 @social_bp.get("/links")
+@cache.cached(timeout=86400)
 def get_social_links():
 
     records = (
@@ -69,6 +71,7 @@ def add_link():
 
     db.session.add(link)
     db.session.commit()
+    clear_backend_cache_and_revalidate()
 
     return jsonify(link.to_dict()), 201
 
@@ -80,6 +83,7 @@ def delete_link(link_id):
 
     db.session.delete(link)
     db.session.commit()
+    clear_backend_cache_and_revalidate()
 
     return jsonify({"message": "Deleted"})
 
@@ -105,5 +109,6 @@ def update_link(link_id):
         link.platform = data["platform"]
 
     db.session.commit()
+    clear_backend_cache_and_revalidate()
 
     return jsonify(link.to_dict())
